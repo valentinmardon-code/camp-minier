@@ -86,6 +86,7 @@ const REGLAGES = {
 
   // --- La carte ---
   vitesseMineurs: 14,          // vitesse de promenade (0 = immobiles, 40 = pressés)
+  joursMaire: [2, 7],          // jours où le maire Valentin sort du foyer
 
   // --- Le score ---
   pointsParDollar: 1,          // score = argent x 1 + moral x 1
@@ -145,6 +146,13 @@ const REGLAGES = {
   .lieu.besoin span { background: var(--mauvais); }
   .lieu:hover, .lieu.choisi { outline: 3px dashed #fff; outline-offset: 0; }
   .lieu:hover span, .lieu.choisi span { background: var(--or); color: var(--nuit); }
+  #bulleMaire { position: absolute; transform: translate(-50%, -100%); pointer-events: none; z-index: 3;
+                background: #fff; color: var(--nuit); border: 2px solid var(--nuit); padding: 3px 7px;
+                font-size: 12px; line-height: 1.25; white-space: nowrap; text-align: center;
+                box-shadow: 2px 2px 0 rgba(43, 21, 18, .45); }
+  #bulleMaire::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+                       border: 5px solid transparent; border-top-color: var(--nuit); }
+  #bulleMaire b { display: block; color: var(--terre); font-size: 11px; }
   #evenement { padding: 12px 16px; }
   #bilanMoral { border-top: 2px dashed var(--trait); margin-top: 8px; padding-top: 8px; }
 
@@ -235,6 +243,7 @@ const REGLAGES = {
       <!-- La carte : le dessin est dans "monde", les lieux cliquables sont ajoutés par le code -->
       <section id="village" aria-label="Carte du camp">
         <canvas id="monde" width="384" height="256" aria-hidden="true"></canvas>
+        <div id="bulleMaire" hidden></div>
       </section>
       <section id="evenement" class="carte" aria-live="polite"></section>
     </div>
@@ -344,8 +353,10 @@ function nouvellePartie() {
     equipements: [],        // les équipements achetés
     evenement: null, dernierEvenement: "",
     prochainEvenement: 1 + auHasard(R.joursEntreEvenementsMin, R.joursEntreEvenementsMax),
+    maireVu: {},
     journal: [], fin: null
   };
+  if (typeof reinitialiserMaire === "function") reinitialiserMaire();
   noter("le camp ouvre avec " + pluriel(jeu.mineurs, "mineur") + ".");
 }
 
@@ -856,6 +867,70 @@ function peindreMineur(m, malade) {
   if (malade || m.temps % 11 < 1.6) g.drawImage(BULLES[malade || jeu.moral < 35 ? "fache" : jeu.moral < 60 ? "bof" : "content"], x + 1, y - 7);
 }
 
+/* ---------- Le maire Valentin ---------- */
+const CORPS_MAIRE = [
+  "..NNNN..", "..NGGN..", ".NNNNNN.", "..SSSS..", "..SNSN..", "..SSSS..",
+  ".CBBCCC.", ".CCWWCC.", ".CCCRRC.", ".SCCCCC.", "..NNNN.."
+];
+const TENUE_MAIRE = PAS.map(jambes => motif([...CORPS_MAIRE, ...jambes], {
+  N: "#1b1414", G: "#ffc94d", S: "#f0b98a", C: "#1f2b3d", B: "#2563eb", W: "#ffffff", R: "#dc2626", P: "#1b1414"
+}));
+const PORTE_FOYER = { x: LIEUX.foyer.x + 37, y: LIEUX.foyer.y + 42.5 };
+const PLACE_MAIRE = { x: 128, y: 164 };
+let maire = null;
+function reinitialiserMaire() {
+  maire = null;
+  if ($("bulleMaire")) $("bulleMaire").hidden = true;
+}
+function lancerMaire() {
+  maire = { x: PORTE_FOYER.x, y: PORTE_FOYER.y, phase: "attente", chrono: 0.85, temps: 0, versGauche: true, marche: false };
+}
+function porteFoyerOuverte() {
+  return maire && (maire.phase === "sort" || maire.phase === "rentre")
+    && Math.hypot(maire.x - PORTE_FOYER.x, maire.y - PORTE_FOYER.y) < 8;
+}
+function bougerMaire(dt) {
+  const bulle = $("bulleMaire");
+  if (!maire) { bulle.hidden = true; return; }
+  maire.temps += dt;
+  const vitesse = 18;
+  if (maire.phase === "attente") {
+    maire.chrono -= dt;
+    bulle.hidden = true;
+    if (maire.chrono <= 0) maire.phase = "sort";
+    return;
+  }
+  if (maire.phase === "sort" || maire.phase === "rentre") {
+    const but = maire.phase === "sort" ? PLACE_MAIRE : PORTE_FOYER;
+    const dx = but.x - maire.x, dy = but.y - maire.y, d = Math.hypot(dx, dy), pas = vitesse * dt;
+    if (d <= pas + 0.5) {
+      maire.x = but.x; maire.y = but.y; maire.marche = false;
+      if (maire.phase === "sort") { maire.phase = "parle"; maire.chrono = 4; maire.versGauche = false; }
+      else { reinitialiserMaire(); return; }
+    } else {
+      maire.marche = true; maire.versGauche = dx < 0;
+      maire.x += dx / d * pas; maire.y += dy / d * pas;
+    }
+  } else if (maire.phase === "parle") {
+    maire.marche = false; maire.chrono -= dt;
+    if (maire.chrono <= 0) maire.phase = "rentre";
+  }
+  bulle.hidden = false;
+  bulle.style.left = (maire.x / 3.84) + "%";
+  bulle.style.top = ((maire.y - 16) / 2.56) + "%";
+  bulle.innerHTML = maire.phase === "parle"
+    ? "<b>Maire Valentin</b>« Vive GitHub ! »"
+    : "<b>Maire Valentin</b>";
+}
+function peindreMaire() {
+  if (!maire || maire.phase === "attente") return;
+  const x = Math.round(maire.x) - 4, y = Math.round(maire.y) - 13;
+  const dessin = TENUE_MAIRE[maire.marche ? 1 + Math.floor(maire.temps * 6) % 2 : 0];
+  g.fillStyle = "rgba(60, 20, 10, .35)"; g.fillRect(x + 1, y + 12, 6, 2);
+  if (maire.versGauche) { g.save(); g.translate(x + 8, y); g.scale(-1, 1); g.drawImage(dessin, 0, 0); g.restore(); }
+  else g.drawImage(dessin, x, y);
+}
+
 /* ---------- Les bâtiments ---------- */
 function toitOndule(x, y, l, h, clair, fonce) {
   rect(x - 1, y - 1, l + 2, h + 2, "#2b1512");
@@ -923,7 +998,9 @@ const BATIMENTS = {
     rect(b.x, b.y + 14, 74, 28, "#2b1512"); rect(b.x + 1, b.y + 14, 72, 27, "#a8713a");
     for (let y = 18; y < 40; y += 4) rect(b.x + 1, b.y + y, 72, 1, "#8a5a2b");
     toitOndule(b.x - 1, b.y + 3, 76, 12, "#8e4a8a", "#6f3570");
-    rect(b.x + 31, b.y + 20, 12, 21, "#2b1512"); rect(b.x + 32, b.y + 21, 10, 20, "#5a2f18"); rect(b.x + 39, b.y + 30, 1, 2, "#ffc94d");
+    rect(b.x + 31, b.y + 20, 12, 21, "#2b1512");
+    if (porteFoyerOuverte()) rect(b.x + 32, b.y + 21, 10, 20, "#1a0b08");
+    else { rect(b.x + 32, b.y + 21, 10, 20, "#5a2f18"); rect(b.x + 39, b.y + 30, 1, 2, "#ffc94d"); }
     fenetre(b.x + 8, b.y + 22, courant); fenetre(b.x + 19, b.y + 22, courant); fenetre(b.x + 48, b.y + 22, courant);
     // Les équipements achetés apparaissent sur le foyer
     if (possede(/satellite|internet|wifi/i)) { rect(b.x + 10, b.y - 4, 2, 8, "#2b1512"); rect(b.x + 5, b.y - 9, 9, 7, "#2b1512"); rect(b.x + 6, b.y - 8, 7, 5, "#dfe6ea"); rect(b.x + 13, b.y - 10, 2, 2, "#d8433a"); }
@@ -1023,6 +1100,8 @@ function peindreCarte(dt) {
     if (etat === "sale") for (let k = 0; k < 2; k++) rect(x + 9 + Math.sin(temps * 5 + i + k * 3) * 7, y + 3 + Math.cos(temps * 7 + i * 2 + k) * 4, 1, 1, "#1b0e0c");   // mouches
   } }));
   mineurs.forEach((m, i) => { const malade = i < jeu.malades; bougerMineur(m, dt, malade); objets.push({ bas: m.y, peindre: () => peindreMineur(m, malade) }); });
+  bougerMaire(dt);
+  if (maire && maire.phase !== "attente") objets.push({ bas: maire.y, peindre: peindreMaire });
   objets.sort((a, b) => a.bas - b.bas).forEach(o => o.peindre());
   peindreRoute(dt);
   peindreEvenement();
@@ -1059,6 +1138,10 @@ choisirOnglet("j1");
 function majCarte(s) {
   while (mineurs.length < jeu.mineurs) mineurs.push(creerMineur());
   mineurs.length = jeu.mineurs;
+  if (!jeu.fin && R.joursMaire.includes(jeu.jour) && !jeu.maireVu[jeu.jour]) {
+    jeu.maireVu[jeu.jour] = true;
+    lancerMaire();
+  }
   const j1 = jeu.nourriture < 2 * s.besoinRepas || jeu.eau < 2 * s.besoinEau;
   const j2 = s.sansChambre > 0 || (jeu.sales > R.salesToleres && menagePossible() > 0);
   $("onglet-j1").classList.toggle("attention", j1);
