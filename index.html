@@ -112,6 +112,7 @@ const REGLAGES = {
   #jours i.passe { background: #fff; }
   #jours i.actuel { background: #ffc94d; border-color: #ffc94d; }
   #jours b { margin-right: 8px; font-size: 18px; }
+  #bHeure { background: transparent; color: #fff; border-color: #fff; font-variant-numeric: tabular-nums; }
   main { padding: 16px 20px; display: grid; gap: 16px; }
   .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 16px; }
   #stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
@@ -184,6 +185,7 @@ const REGLAGES = {
 
 <header><div class="large">
   <h1>Camp minier de l'outback</h1>
+  <button id="bHeure">Afficher l'heure</button>
   <div id="jours"></div>
 </div></header>
 
@@ -646,6 +648,16 @@ document.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => {
 });
 document.querySelectorAll("input").forEach(i => i.oninput = afficherPrix);
 $("fenetre").addEventListener("cancel", e => e.preventDefault());
+
+/* ---------- Le bouton de l'heure : un clic l'affiche, un autre la cache ---------- */
+let heureVisible = false;
+function afficherHeure() {
+  $("bHeure").textContent = heureVisible
+    ? "Il est " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+    : "Afficher l'heure";
+}
+$("bHeure").onclick = () => { heureVisible = !heureVisible; afficherHeure(); };
+setInterval(afficherHeure, 1000);   // l'heure reste à jour toute seule
 
 /* ---------- C'est parti ! ---------- */
 recommencer();
