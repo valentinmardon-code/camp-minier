@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camp minier de l'outback</title>
+
+<script>
+/* =====================================================================
+   RÉGLAGES DU JEU : c'est ICI que vous pouvez tout changer !
+   - Changez seulement le nombre, entre le ":" et la ",".
+   - Pas d'espace dans les nombres : 10000 et pas 10 000.
+   - Pour un nombre à virgule, mettez un point : 0.4 et pas 0,4.
+   - Enregistrez (Ctrl + S), puis rechargez la page (F5).
+   ===================================================================== */
+const REGLAGES = {
+
+  // --- La partie ---
+  dureePartie: 14,             // nombre de jours à tenir
+  argentDepart: 10000,         // en $
+  mineursDepart: 20,
+  moralDepart: 70,             // entre 0 et 100
+
+  // --- L'argent de chaque jour ---
+  gainParMineur: 180,          // $ rapportés par mineur au travail, par jour
+  fraisDuCamp: 3500,           // $ payés chaque soir (salaires, essence, électricité)
+
+  // --- Joueur 1 : nourriture et eau (1 mineur = 1 repas + 1 ration d'eau par jour) ---
+  joursNourritureDepart: 3,    // réserve de départ, en jours
+  joursEauDepart: 3,
+  prixRepas: 25,               // $ pour 1 repas
+  prixEau: 10,                 // $ pour 1 ration d'eau
+  fraisCamion: 150,            // $ à payer en plus pour CHAQUE commande
+  delaiLivraison: 2,           // jours d'attente avant l'arrivée du camion
+  stockMaximum: 150,           // place au dépôt, pour chaque produit (le surplus est perdu)
+
+  // --- Joueur 2 : chambres, ménage, embauches (1 mineur = 1 chambre) ---
+  nombreChambres: 30,
+  chambresSalesDepart: 5,
+  salissureParMineur: 0.4,     // 0.4 = chaque nuit, 4 chambres occupées sur 10 deviennent sales
+                               // (1 = toutes les chambres sales chaque matin, 0 = jamais)
+  prixMenage: 40,              // $ pour nettoyer 1 chambre
+  menageMaxParJour: 12,        // chambres nettoyées au maximum par jour
+  prixEmbauche: 500,           // $ pour faire venir 1 mineur
+  embauchesMaxParJour: 5,      // places dans le bus
+  prixReparation: 300,         // $ pour réparer 1 chambre abîmée
+
+  // --- Le moral ---
+  fatigueParJour: 3,           // moral perdu chaque jour (chaleur, éloignement)
+  bonusBienNourris: 3,         // moral gagné si tout le monde mange et boit
+  bonusChambresPropres: 3,     // moral gagné si les chambres sont propres
+  salesToleres: 3,             // chambres sales acceptées pour avoir ce bonus
+  perteParChambreSale: 0.5,    // moral perdu par chambre sale
+  perteSansNourriture: 25,     // moral perdu si PERSONNE ne mange (la moitié si 1 sur 2)
+  perteSansEau: 30,            // pareil pour l'eau
+  perteParSansChambre: 1,      // moral perdu par mineur sans chambre
+  moralCritique: 25,           // sous ce moral, des mineurs s'en vont
+  departsSiCritique: 1,        // combien partent chaque soir dans ce cas
+
+  // --- La vie du camp : ce qu'on peut acheter pour remonter le moral ---
+  // Pour en ajouter : copiez une ligne entière, puis changez le nom et les nombres.
+  // Activités : effet tout de suite. attente = jours avant de pouvoir recommencer.
+  activites: [
+    { nom: "Soirée cinéma", prix: 200, moral: 5,  attente: 2 },
+    { nom: "Barbecue",      prix: 450, moral: 10, attente: 4 },
+    { nom: "Concert",       prix: 900, moral: 20, attente: 6 },
+  ],
+  // Équipements : on paie une fois, et le moral gagné revient chaque soir.
+  equipements: [
+    { nom: "Table de billard",       prix: 400,  moralParSoir: 1 },
+    { nom: "Internet par satellite", prix: 800,  moralParSoir: 2 },
+    { nom: "Climatisation",          prix: 1200, moralParSoir: 3 },
+  ],
+
+  // --- Les événements ---
+  joursEntreEvenementsMin: 2,  // un événement tous les 2...
+  joursEntreEvenementsMax: 3,  // ...ou 3 jours
+  caniculeEau: 2,              // canicule : l'eau bue est multipliée par 2
+  tempeteChambresSales: 6,
+  panneCout: 800,
+  ratsPartMangee: 0.25,        // 0.25 = les rats mangent un quart du stock
+  maladesNombre: 5,
+  cycloneChambres: 3,
+  filonGain: 1200,
+  feteMoral: 10,
+
+  // --- Le score ---
+  pointsParDollar: 1,          // score = argent x 1 + moral x 1
+  pointsParMoral: 1
+};
+/* ==================== FIN DES RÉGLAGES ============================== */
+</script>
+
+<style>
+  :root {
+    --fond: #f6e7d3; --carte: #fffaf2; --encre: #35211a; --doux: #775a4b;
+    --trait: #dfc4a6; --terre: #a63f1c; --j1: #11617a; --j2: #7a4a08;
+    --bon: #2c6e3f; --mauvais: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--encre);
+         font: 16px/1.45 "Segoe UI", system-ui, sans-serif; padding-bottom: 104px; }
+  header { background: var(--terre); color: #fff; padding: 14px 20px; }
+  .large { max-width: 1120px; margin: 0 auto; }
+  header .large { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  p { margin: 0; }
+  #jours { display: flex; gap: 4px; align-items: center; }
+  #jours i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; }
+  #jours i.passe { background: #fff; }
+  #jours i.actuel { background: #ffc94d; border-color: #ffc94d; }
+  #jours b { margin-right: 8px; font-size: 18px; }
+  main { padding: 16px 20px; display: grid; gap: 16px; }
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 16px; }
+  #stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+  #stats .carte { padding: 12px 14px; }
+  .nom { color: var(--doux); font-size: 14px; }
+  .valeur { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .detail { font-size: 14px; color: var(--doux); }
+  .alerte { color: var(--mauvais); font-weight: 600; }
+  .bien { color: var(--bon); font-weight: 600; }
+  .jauge { height: 8px; border-radius: 4px; background: #ead7c0; overflow: hidden; margin: 5px 0; }
+  .jauge div { height: 100%; }
+  #evenement { border: 2px solid var(--terre); }
+  .deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px 32px; margin-top: 12px; }
+  .offre { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--trait); padding: 8px 0; }
+  .offre button { flex: none; }
+  #prochaineNuit { margin: 8px 0 2px; }
+  summary { cursor: pointer; color: var(--j2); font-weight: 600; }
+  details p { margin-top: 4px; }
+  #bilanMoral { border-top: 1px solid var(--trait); margin-top: 10px; padding-top: 10px; }
+  td { vertical-align: top; }
+  td:last-child { padding-left: 12px; white-space: nowrap; }
+  #joueurs, #bas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .joueur { border-top: 6px solid var(--couleur); }
+  .joueur h2 { color: var(--couleur); }
+  .action { border-top: 1px solid var(--trait); padding-top: 12px; margin-top: 12px; }
+  .ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+  .ligne label { flex: 1 1 110px; }
+  button { font: inherit; font-weight: 600; border-radius: 7px; cursor: pointer; border: 1px solid transparent; padding: 8px 14px; }
+  button:disabled { background: #ddd0c1 !important; color: #6e5d51 !important; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #ffb000; outline-offset: 2px; }
+  .pas { background: #fff; border-color: var(--trait); color: var(--encre); padding: 8px 11px; }
+  .ok { background: var(--couleur); color: #fff; }
+  input { font: inherit; width: 68px; padding: 8px 4px; text-align: center; border: 1px solid var(--trait); border-radius: 7px; background: #fff; color: inherit; }
+  #plan { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 10px 0 6px; }
+  #plan span { height: 26px; border-radius: 4px; border: 2px solid var(--bon); background: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  #plan .occupee { background: #cfe8d3; }
+  #plan .sale { border-color: #7a4a08; background: #d9ab6c; }
+  #plan .cassee { border-color: #555; background: #555; color: #fff; }
+  .camion { --camion: var(--j1); border: 1px solid var(--trait); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+  .camion.enRetard { --camion: var(--mauvais); border: 2px solid var(--mauvais); }
+  .titreCamion { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: space-between; }
+  .badge { background: var(--mauvais); color: #fff; font-size: 14px; font-weight: 700; border-radius: 5px; padding: 2px 8px; }
+  .route { position: relative; padding-top: 24px; margin: 4px 0 6px; }
+  .route svg { position: absolute; top: 1px; width: 32px; height: 20px; fill: var(--camion); }
+  .route circle { stroke: var(--carte); stroke-width: 1.5; }
+  .cases { display: flex; gap: 3px; margin: 0 16px; }
+  .cases i { flex: 1; height: 12px; border-radius: 3px; border: 2px solid var(--j1); }
+  .cases .fait { background: var(--j1); }
+  .cases .tard { border-color: var(--mauvais); background: repeating-linear-gradient(45deg, #f3c1bc 0 4px, #fff 4px 8px); }
+  .cases .tard.fait { background: var(--mauvais); }
+  ul { margin: 4px 0 0; padding-left: 20px; }
+  #journal { max-height: 250px; overflow: auto; }
+  #journal p { padding: 5px 0; border-bottom: 1px solid var(--trait); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 4px 0; border-bottom: 1px solid var(--trait); }
+  td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--encre); color: #fff; padding: 12px 20px; }
+  footer .large { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+  #suivant { background: #ffc94d; color: #35211a; font-size: 20px; padding: 12px 28px; white-space: nowrap; }
+  dialog { border: 0; border-radius: 12px; padding: 28px; max-width: 520px; width: calc(100% - 32px); background: var(--carte); color: var(--encre); }
+  dialog::backdrop { background: rgba(40, 20, 10, .65); }
+  dialog h2 { font-size: 26px; }
+  dialog p, dialog ul { margin: 10px 0; }
+  dialog button { background: var(--terre); color: #fff; margin-top: 8px; }
+  #score { font-size: 40px; font-weight: 700; }
+  @media (max-width: 760px) { #joueurs, #bas { grid-template-columns: 1fr; } #conseil { font-size: 14px; } #suivant { font-size: 17px; padding: 12px 16px; } }
+</style>
+</head>
+<body>
+
+<header><div class="large">
+  <h1>Camp minier de l'outback</h1>
+  <div id="jours"></div>
+</div></header>
+
+<main class="large">
+  <section id="stats" aria-label="État du camp"></section>
+  <section id="evenement" class="carte" aria-live="polite"></section>
+
+  <div id="joueurs">
+    <section class="carte joueur" style="--couleur: var(--j1)">
+      <h2>Joueur 1 : l'intendance</h2>
+      <p class="detail">Tu commandes la nourriture et l'eau.</p>
+      <div class="action">
+        <h3>Commander un camion</h3>
+        <div class="ligne"><label for="qRepas">Repas</label>
+          <button class="pas" data-pas="-10" data-pour="qRepas" aria-label="10 repas de moins">−10</button>
+          <input id="qRepas" type="number" min="0" value="40">
+          <button class="pas" data-pas="10" data-pour="qRepas" aria-label="10 repas de plus">+10</button></div>
+        <div class="ligne"><label for="qEau">Rations d'eau</label>
+          <button class="pas" data-pas="-10" data-pour="qEau" aria-label="10 rations de moins">−10</button>
+          <input id="qEau" type="number" min="0" value="40">
+          <button class="pas" data-pas="10" data-pour="qEau" aria-label="10 rations de plus">+10</button></div>
+        <div class="ligne"><button class="ok" id="bCommander"></button></div>
+        <p class="detail" id="infoCommande"></p>
+      </div>
+      <div class="action"><h3>Camions en route</h3><div id="camions"></div></div>
+    </section>
+
+    <section class="carte joueur" style="--couleur: var(--j2)">
+      <h2>Joueur 2 : le logement</h2>
+      <p class="detail">Tu gères les chambres, le ménage et les embauches.</p>
+      <div id="plan" aria-hidden="true"></div>
+      <p class="detail">Vert plein : occupée. Blanc : libre. S : sale. X : abîmée.</p>
+      <p id="prochaineNuit"></p>
+      <details><summary>Pourquoi pas toutes les chambres d'un coup ?</summary><p class="detail" id="pourquoiSale"></p></details>
+      <div class="action">
+        <div class="ligne"><label for="qMenage"><b>Ménage</b></label>
+          <button class="pas" data-pas="-1" data-pour="qMenage" aria-label="1 chambre de moins">−1</button>
+          <input id="qMenage" type="number" min="0" value="5">
+          <button class="pas" data-pas="1" data-pour="qMenage" aria-label="1 chambre de plus">+1</button>
+          <button class="ok" id="bMenage"></button></div>
+        <p class="detail" id="infoMenage"></p>
+      </div>
+      <div class="action">
+        <div class="ligne"><label for="qEmbauche"><b>Embauches</b></label>
+          <button class="pas" data-pas="-1" data-pour="qEmbauche" aria-label="1 mineur de moins">−1</button>
+          <input id="qEmbauche" type="number" min="0" value="1">
+          <button class="pas" data-pas="1" data-pour="qEmbauche" aria-label="1 mineur de plus">+1</button>
+          <button class="ok" id="bEmbauche"></button></div>
+        <p class="detail" id="infoEmbauche"></p>
+      </div>
+      <div class="action" id="zoneReparation">
+        <div class="ligne"><label><b>Chambres abîmées</b></label><button class="ok" id="bReparer"></button></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="carte joueur" id="vieDuCamp" style="--couleur: var(--terre)">
+    <h2>Ensemble : la vie du camp</h2>
+    <p class="detail">Décidez à deux : ces achats remontent le moral, mais sortent de la caisse commune.</p>
+    <div class="deux">
+      <div><h3>Activités : un coup de boost</h3><div id="activites"></div></div>
+      <div><h3>Équipements : un effet qui dure</h3><div id="equipements"></div></div>
+    </div>
+  </section>
+
+  <div id="bas">
+    <section class="carte"><h2>Ce qui va se passer ce soir</h2><table id="prevision"></table></section>
+    <section class="carte"><h2>Journal du camp</h2><div id="journal"></div></section>
+  </div>
+</main>
+
+<footer><div class="large"><p id="conseil"></p><button id="suivant">Jour suivant</button></div></footer>
+
+<dialog id="fenetre"></dialog>
+
+<script>
+const R = REGLAGES;
+let jeu;   // toutes les informations de la partie en cours
+
+/* ---------- Petits outils ---------- */
+const $ = id => document.getElementById(id);
+const dollars = n => Math.round(n).toLocaleString("fr-FR") + " $";
+const signe = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("fr-FR");
+const borner = (n, min, max) => Math.max(min, Math.min(max, n));
+const auHasard = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+function noter(texte) { jeu.journal.unshift("Jour " + jeu.jour + " : " + texte); }
+
+/* ---------- Début de partie ---------- */
+function nouvellePartie() {
+  jeu = {
+    jour: 1, argent: R.argentDepart, moral: R.moralDepart, mineurs: R.mineursDepart,
+    nourriture: R.joursNourritureDepart * R.mineursDepart,
+    eau: R.joursEauDepart * R.mineursDepart,
+    sales: R.chambresSalesDepart, cassees: 0,
+    camions: [],            // les commandes en route
+    recrues: 0,             // mineurs qui arrivent demain
+    menageFait: 0,          // chambres nettoyées aujourd'hui
+    malades: 0, soif: 1,    // effets d'événement, pour 1 jour
+    bilanMoral: "",         // l'explication du moral de la veille
+    activites: {},          // pour chaque activité, le dernier jour où on l'a faite
+    equipements: [],        // les équipements achetés
+    evenement: null, dernierEvenement: "",
+    prochainEvenement: 1 + auHasard(R.joursEntreEvenementsMin, R.joursEntreEvenementsMax),
+    journal: [], fin: null
+  };
+  noter("le camp ouvre avec " + pluriel(jeu.mineurs, "mineur") + ".");
+}
+
+/* ---------- Calculs utiles ---------- */
+const chambresUtilisables = () => R.nombreChambres - jeu.cassees;
+const placesLibres = () => Math.max(0, chambresUtilisables() - jeu.mineurs - jeu.recrues);
+const menagePossible = () => Math.min(jeu.sales, R.menageMaxParJour - jeu.menageFait);
+const embauchePossible = () => Math.min(placesLibres(), R.embauchesMaxParJour - jeu.recrues);
+const prixCommande = (repas, eau) => repas + eau === 0 ? 0 : repas * R.prixRepas + eau * R.prixEau + R.fraisCamion;
+// On garde toujours au moins 1 $ : à 0 $, la partie est perdue.
+const peutPayer = prix => prix < jeu.argent;
+
+/* ---------- Actions du joueur 1 ---------- */
+function commander(repas, eau) {
+  const prix = prixCommande(repas, eau);
+  if (jeu.fin || prix === 0 || !peutPayer(prix)) return false;
+  jeu.argent -= prix;
+  const prevue = jeu.jour + R.delaiLivraison;
+  // "prevue" ne change jamais ; "arrivee" recule si la route est inondée. La différence = le retard.
+  jeu.camions.push({ repas, eau, depart: jeu.jour, prevue, arrivee: prevue });
+  noter("commande de " + repas + " repas et " + pluriel(eau, "ration") + " d'eau (" + dollars(prix) + ").");
+  return true;
+}
+
+/* ---------- Actions du joueur 2 ---------- */
+function nettoyer(n) {
+  if (jeu.fin || n < 1 || n > menagePossible() || !peutPayer(n * R.prixMenage)) return false;
+  jeu.argent -= n * R.prixMenage; jeu.sales -= n; jeu.menageFait += n;
+  noter(pluriel(n, "chambre") + " au propre.");
+  return true;
+}
+function embaucher(n) {
+  if (jeu.fin || n < 1 || n > embauchePossible() || !peutPayer(n * R.prixEmbauche)) return false;
+  jeu.argent -= n * R.prixEmbauche; jeu.recrues += n;
+  noter(pluriel(n, "mineur") + " en route, arrivée demain matin.");
+  return true;
+}
+function reparer() {
+  if (jeu.fin || jeu.cassees < 1 || !peutPayer(R.prixReparation)) return false;
+  jeu.argent -= R.prixReparation; jeu.cassees--;
+  noter("une chambre est réparée.");
+  return true;
+}
+
+/* ---------- La vie du camp : actions communes aux deux joueurs ---------- */
+// Jour où l'activité numéro i sera de nouveau possible (1 = possible dès le début)
+const activitePossibleLe = i => jeu.activites[i] ? jeu.activites[i] + R.activites[i].attente : 1;
+function faireActivite(i) {
+  const a = R.activites[i];
+  if (jeu.fin || jeu.moral >= 100 || jeu.jour < activitePossibleLe(i) || !peutPayer(a.prix)) return false;
+  const avant = jeu.moral;
+  jeu.argent -= a.prix; jeu.activites[i] = jeu.jour;
+  jeu.moral = Math.min(100, jeu.moral + a.moral);
+  noter(a.nom + " : moral de " + avant + " à " + jeu.moral + " (+" + a.moral + " pour " + dollars(a.prix) + ").");
+  return true;
+}
+function acheterEquipement(i) {
+  const e = R.equipements[i];
+  if (jeu.fin || jeu.equipements.includes(i) || !peutPayer(e.prix)) return false;
+  jeu.argent -= e.prix; jeu.equipements.push(i);
+  noter(e.nom + " : c'est installé (+" + e.moralParSoir + " de moral chaque soir).");
+  return true;
+}
+
+/* ---------- La saleté ----------
+   Une chambre propre tient plusieurs jours. Chaque nuit, une partie seulement des chambres
+   occupées devient sale. Une chambre vide ne se salit pas, et une chambre déjà sale le reste. */
+function chambresSaliesCetteNuit() {
+  const occupees = Math.min(jeu.mineurs, chambresUtilisables());
+  return borner(occupees - jeu.sales, 0, Math.round(occupees * R.salissureParMineur));
+}
+
+/* ---------- Ce qui va se passer ce soir ---------- */
+function calculerSoir() {
+  const besoinRepas = jeu.mineurs, besoinEau = Math.ceil(jeu.mineurs * jeu.soif);
+  const manqueRepas = Math.max(0, besoinRepas - jeu.nourriture);
+  const manqueEau = Math.max(0, besoinEau - jeu.eau);
+  const sansChambre = Math.max(0, jeu.mineurs - chambresUtilisables());
+  const gains = Math.max(0, jeu.mineurs - jeu.malades) * R.gainParMineur;
+
+  // Le moral : on note chaque cause avec ses points, puis on fait le total
+  const causes = [];
+  const cause = (points, texte) => { points = Math.round(points); if (points) causes.push({ points, texte }); };
+  cause(-R.fatigueParJour, "chaleur et fatigue");
+  cause(-jeu.sales * R.perteParChambreSale, jeu.sales > 1 ? jeu.sales + " chambres sales" : "1 chambre sale");
+  cause(-sansChambre * R.perteParSansChambre, pluriel(sansChambre, "mineur") + " sans chambre");
+  if (manqueRepas) cause(-R.perteSansNourriture * manqueRepas / besoinRepas, pluriel(manqueRepas, "mineur") + " sans repas");
+  if (manqueEau) cause(-R.perteSansEau * manqueEau / besoinEau, pluriel(manqueEau, "ration") + " d'eau en moins");
+  const bienNourris = !manqueRepas && !manqueEau, chambresPropres = jeu.sales <= R.salesToleres;
+  if (bienNourris) cause(R.bonusBienNourris, "bien nourris");
+  if (chambresPropres) cause(R.bonusChambresPropres, "chambres propres");
+  jeu.equipements.forEach(i => cause(R.equipements[i].moralParSoir, R.equipements[i].nom.toLowerCase()));
+  const moral = causes.reduce((total, c) => total + c.points, 0);
+
+  return { besoinRepas, besoinEau, manqueRepas, manqueEau, sansChambre, gains, moral, causes, bienNourris, chambresPropres };
+}
+// Exemple : "(−3 chaleur et fatigue, −4 pour 8 chambres sales)"
+const expliquer = causes => causes.length
+  ? "(" + causes.map(c => signe(c.points) + (/^\d/.test(c.texte) ? " pour " : " ") + c.texte).join(", ") + ")" : "";
+
+/* ---------- Les événements ----------
+   Pour en ajouter un : copiez un bloc { ... }, et changez le nom, le texte et l'effet. */
+const EVENEMENTS = [
+  { nom: "Canicule", effet() { jeu.soif = R.caniculeEau;
+      return "Il fait 47 °C ! Aujourd'hui, l'eau bue est multipliée par " + R.caniculeEau + "."; } },
+  { nom: "Tempête de poussière", effet() {
+      jeu.sales = Math.min(chambresUtilisables(), jeu.sales + R.tempeteChambresSales);
+      return "La poussière rouge entre partout : " + R.tempeteChambresSales + " chambres de plus à nettoyer."; } },
+  { nom: "Route inondée", effet() { jeu.camions.forEach(c => c.arrivee++);
+      return jeu.camions.length ? "Tous les camions en route ont 1 jour de retard." : "Heureusement, aucun camion n'était en route."; } },
+  { nom: "Panne du générateur", effet() { jeu.argent -= R.panneCout;
+      return "La réparation coûte " + dollars(R.panneCout) + "."; } },
+  { nom: "Des rats au dépôt", effet() { const n = Math.floor(jeu.nourriture * R.ratsPartMangee); jeu.nourriture -= n;
+      return "Ils ont mangé " + n + " repas."; } },
+  { nom: "Coup de chaleur", effet() { jeu.malades = Math.min(jeu.mineurs, R.maladesNombre);
+      return pluriel(jeu.malades, "mineur") + " au repos : pas de travail aujourd'hui, mais il faut les nourrir."; } },
+  { nom: "Cyclone", effet() { jeu.cassees = Math.min(R.nombreChambres, jeu.cassees + R.cycloneChambres);
+      jeu.sales = Math.min(jeu.sales, chambresUtilisables());
+      return R.cycloneChambres + " chambres sont abîmées. Joueur 2, vérifie que tout le monde a un lit."; } },
+  { nom: "Filon d'or", effet() { jeu.argent += R.filonGain;
+      return "Belle trouvaille : " + dollars(R.filonGain) + " de plus !"; } },
+  { nom: "Victoire au footy", effet() { jeu.moral = Math.min(100, jeu.moral + R.feteMoral);
+      return "L'équipe du camp a gagné son match : +" + R.feteMoral + " de moral."; } }
+];
+function declencherEvenement() {
+  const choix = EVENEMENTS.filter(e => e.nom !== jeu.dernierEvenement);  // jamais 2 fois de suite le même
+  const e = choix[auHasard(0, choix.length - 1)];
+  jeu.evenement = { nom: e.nom, texte: e.effet() };
+  jeu.dernierEvenement = e.nom;
+  jeu.prochainEvenement = jeu.jour + auHasard(R.joursEntreEvenementsMin, R.joursEntreEvenementsMax);
+  noter(e.nom + ". " + jeu.evenement.texte);
+}
+
+/* ---------- Passer au jour suivant ---------- */
+function verifierDefaite() {
+  if (jeu.moral <= 0) jeu.fin = { gagne: false, raison: "Le moral est tombé à 0 : les mineurs ont quitté le camp." };
+  else if (jeu.argent <= 0) jeu.fin = { gagne: false, raison: "Il n'y a plus d'argent : le camp ferme." };
+  else if (jeu.mineurs <= 0) jeu.fin = { gagne: false, raison: "Il n'y a plus aucun mineur au camp." };
+  return jeu.fin !== null;
+}
+function passerLaNuit() {
+  if (jeu.fin) return;
+
+  // 1. Le soir : on mange, on boit, on compte l'argent et le moral
+  const soir = calculerSoir();
+  jeu.nourriture = Math.max(0, jeu.nourriture - soir.besoinRepas);
+  jeu.eau = Math.max(0, jeu.eau - soir.besoinEau);
+  jeu.argent += soir.gains - R.fraisDuCamp;
+  const moralAvant = jeu.moral;
+  jeu.moral = borner(jeu.moral + soir.moral, 0, 100);
+  jeu.bilanMoral = "moral de " + moralAvant + " à " + jeu.moral + " " + expliquer(soir.causes);
+  noter("bilan du soir : " + signe(soir.gains - R.fraisDuCamp) + " $, " + jeu.bilanMoral + ".");
+  if (verifierDefaite()) return;
+  if (jeu.jour >= R.dureePartie) {
+    jeu.fin = { gagne: true, raison: "Le camp a tenu " + R.dureePartie + " jours. Bravo à vous deux !" };
+    return;
+  }
+  if (jeu.moral < R.moralCritique) {
+    const n = Math.min(jeu.mineurs, R.departsSiCritique);
+    jeu.mineurs -= n;
+    noter(pluriel(n, "mineur") + " en moins au camp (moral à " + jeu.moral + ", sous la limite de " + R.moralCritique + ").");
+  }
+
+  // 2. La nuit : des chambres se salissent
+  const salies = chambresSaliesCetteNuit();
+  jeu.sales += salies;
+
+  // 3. Le matin : nouveau jour, événement, puis arrivées
+  jeu.jour++;
+  jeu.menageFait = 0; jeu.malades = 0; jeu.soif = 1; jeu.evenement = null;
+  if (salies) noter(salies + (salies > 1 ? " chambres se sont salies" : " chambre s'est salie") + " pendant la nuit.");
+  if (jeu.recrues) { jeu.mineurs += jeu.recrues; noter(pluriel(jeu.recrues, "nouveau mineur").replace("nouveau mineurs", "nouveaux mineurs") + " au camp."); jeu.recrues = 0; }
+  if (jeu.jour >= jeu.prochainEvenement) declencherEvenement();
+  for (const c of jeu.camions.filter(c => c.arrivee <= jeu.jour)) {
+    const perdu = Math.max(0, jeu.nourriture + c.repas - R.stockMaximum) + Math.max(0, jeu.eau + c.eau - R.stockMaximum);
+    jeu.nourriture = Math.min(R.stockMaximum, jeu.nourriture + c.repas);
+    jeu.eau = Math.min(R.stockMaximum, jeu.eau + c.eau);
+    noter("camion arrivé : " + c.repas + " repas et " + pluriel(c.eau, "ration") + " d'eau." + (perdu ? " Dépôt plein : " + perdu + " unités perdues !" : ""));
+  }
+  jeu.camions = jeu.camions.filter(c => c.arrivee > jeu.jour);
+  verifierDefaite();
+}
+const calculerScore = () => Math.round(jeu.argent * R.pointsParDollar + jeu.moral * R.pointsParMoral);
+
+/* =====================================================================
+   AFFICHAGE
+   ===================================================================== */
+function lire(id) { return Math.max(0, Math.floor(Number($(id).value) || 0)); }
+
+function stat(nom, valeur, detail, alerte) {
+  return `<div class="carte"><div class="nom">${nom}</div><div class="valeur">${valeur}</div><div class="${alerte ? "alerte" : "detail"}">${detail}</div></div>`;
+}
+function reserve(stock, besoin) {
+  const j = besoin ? Math.floor(stock / besoin * 10) / 10 : 0;
+  return j.toLocaleString("fr-FR") + (j >= 2 ? " jours" : " jour") + " de réserve";
+}
+
+// Un camion en route : 1 case de la barre = 1 jour de trajet, les cases de retard sont rouges
+function dessinerCamion(c) {
+  const total = c.arrivee - c.depart, faits = jeu.jour - c.depart;
+  const retard = c.arrivee - c.prevue, reste = c.arrivee - jeu.jour;
+  let cases = "";
+  for (let i = 0; i < total; i++) {
+    cases += `<i class="${i < faits ? "fait" : ""} ${i >= total - retard ? "tard" : ""}"></i>`;
+  }
+  const quand = (reste === 1 ? "Arrive demain matin" : "Arrive dans " + reste + " jours") + ", jour " + c.arrivee
+    + (retard ? " au lieu du jour " + c.prevue : "") + ".";
+  const tropTard = c.arrivee > R.dureePartie ? ` <span class="alerte">Trop tard : la partie sera finie.</span>` : "";
+  return `<div class="camion ${retard ? "enRetard" : ""}">
+    <div class="titreCamion"><b>${c.repas} repas, ${pluriel(c.eau, "ration")} d'eau</b>${retard ? `<span class="badge">Retard : +${pluriel(retard, "jour")}</span>` : ""}</div>
+    <div class="route" role="progressbar" aria-label="Trajet du camion" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${faits}">
+      <svg style="left: calc(${faits / total} * (100% - 32px))" viewBox="0 0 32 20" aria-hidden="true"><path d="M1 3h18v12H1zM20 7h6l5 5v3H20z"/><circle cx="8" cy="16" r="3"/><circle cx="25" cy="16" r="3"/></svg>
+      <div class="cases">${cases}</div>
+    </div>
+    <p class="detail">${quand}${tropTard}</p>
+  </div>`;
+}
+
+function afficher() {
+  const s = calculerSoir();
+
+  let points = `<b>Jour ${jeu.jour} sur ${R.dureePartie}</b>`;
+  for (let j = 1; j <= R.dureePartie; j++) points += `<i class="${j < jeu.jour ? "passe" : j === jeu.jour ? "actuel" : ""}"></i>`;
+  $("jours").innerHTML = points;
+
+  const couleur = jeu.moral < R.moralCritique ? "var(--mauvais)" : jeu.moral < 60 ? "#c77700" : "var(--bon)";
+  $("stats").innerHTML =
+    stat("Argent", dollars(jeu.argent), "Ce soir : " + signe(s.gains - R.fraisDuCamp) + " $", jeu.argent < 2000) +
+    stat("Moral", jeu.moral + " / 100", `<div class="jauge"><div style="width:${jeu.moral}%;background:${couleur}"></div></div>Ce soir : ${signe(s.moral)}${jeu.moral < R.moralCritique ? ". Des mineurs s'en vont !" : ""}`, jeu.moral < R.moralCritique) +
+    stat("Nourriture", jeu.nourriture + " repas", reserve(jeu.nourriture, s.besoinRepas), jeu.nourriture < 2 * s.besoinRepas) +
+    stat("Eau", jeu.eau + " rations", reserve(jeu.eau, s.besoinEau), jeu.eau < 2 * s.besoinEau) +
+    stat("Mineurs", jeu.mineurs, jeu.recrues ? "+" + jeu.recrues + " demain matin" : jeu.malades ? jeu.malades + " au repos" : "Tous au travail") +
+    stat("Chambres sales", jeu.sales + " / " + R.nombreChambres, placesLibres() + " libres" + (jeu.cassees ? ", " + jeu.cassees + " abîmées" : ""), jeu.sales > R.salesToleres);
+
+  $("evenement").innerHTML = jeu.evenement
+    ? `<h3>Événement : ${jeu.evenement.nom}</h3><p>${jeu.evenement.texte}</p>`
+    : `<h3>Journée calme</h3><p>Pas d'événement aujourd'hui. Profitez-en pour préparer la suite.</p>`;
+  if (jeu.bilanMoral) $("evenement").innerHTML += `<p id="bilanMoral"><b>Hier soir :</b> ${jeu.bilanMoral}.</p>`;
+
+  $("camions").innerHTML = jeu.camions.length
+    ? jeu.camions.map(dessinerCamion).join("")
+    : `<p class="detail">Aucun camion en route.</p>`;
+
+  let plan = "";
+  for (let i = 0; i < R.nombreChambres; i++) {
+    const cassee = i >= chambresUtilisables(), sale = !cassee && i < jeu.sales;
+    plan += `<span class="${cassee ? "cassee" : sale ? "sale" : i < jeu.mineurs ? "occupee" : ""}">${cassee ? "X" : sale ? "S" : ""}</span>`;
+  }
+  $("plan").innerHTML = plan;
+
+  const nuit = chambresSaliesCetteNuit(), tenue = 1 / R.salissureParMineur;
+  $("prochaineNuit").textContent = nuit
+    ? "La nuit prochaine : " + pluriel(nuit, "chambre") + " de plus à nettoyer."
+    : jeu.sales >= jeu.mineurs ? "Toutes les chambres occupées sont déjà sales !" : "La nuit prochaine : aucune chambre de plus à nettoyer.";
+  $("pourquoiSale").textContent = "Une chambre propre tient en moyenne "
+    + (Math.round(tenue * 10) / 10).toLocaleString("fr-FR") + (tenue >= 2 ? " jours" : " jour")
+    + " avant que la poussière rouge et les bottes la salissent. Les mineurs n'ont pas tous reçu une chambre propre le même jour,"
+    + " donc chaque nuit une partie seulement devient sale : environ " + Math.round(R.salissureParMineur * 10)
+    + " chambres occupées sur 10. Une chambre vide ne se salit pas toute seule, mais une chambre sale le reste jusqu'au ménage :"
+    + " sans nettoyage, elles finissent toutes sales.";
+
+  // La vie du camp
+  const offre = (type, i, nom, effet, prix, texte, bloque) =>
+    `<div class="offre"><div><b>${nom}</b><div class="detail">${effet}</div></div>`
+    + `<button class="ok" data-type="${type}" data-numero="${i}" ${bloque || !peutPayer(prix) ? "disabled" : ""}>${bloque || (peutPayer(prix) ? `${texte} (${dollars(prix)})` : "Pas assez d'argent")}</button></div>`;
+  $("activites").innerHTML = R.activites.map((a, i) => offre("activite", i, a.nom, `+${a.moral} de moral tout de suite`, a.prix, "Organiser",
+    jeu.jour < activitePossibleLe(i) ? "Possible au jour " + activitePossibleLe(i) : jeu.moral >= 100 ? "Moral au maximum" : "")).join("");
+  $("equipements").innerHTML = R.equipements.map((e, i) => offre("equipement", i, e.nom, `+${e.moralParSoir} de moral chaque soir`, e.prix, "Acheter",
+    jeu.equipements.includes(i) ? "Installé" : "")).join("");
+
+  const ligne = (a, b, mal) => `<tr><td>${a}</td><td class="${mal ? "alerte" : ""}">${b}</td></tr>`;
+  $("prevision").innerHTML =
+    ligne("Travail des mineurs", "+" + dollars(s.gains)) +
+    ligne("Frais du camp", "−" + dollars(R.fraisDuCamp)) +
+    ligne("Repas mangés", s.manqueRepas ? "il en manque " + s.manqueRepas : s.besoinRepas, s.manqueRepas) +
+    ligne("Rations d'eau bues", s.manqueEau ? "il en manque " + s.manqueEau : s.besoinEau, s.manqueEau) +
+    (s.sansChambre ? ligne("Mineurs sans chambre", s.sansChambre, true) : "") +
+    ligne(`Moral <span class="detail">${expliquer(s.causes)}</span>`
+      + (s.bienNourris ? "" : `<div class="detail">Bonus raté : +${R.bonusBienNourris} si tout le monde mange et boit.</div>`)
+      + (s.chambresPropres ? "" : `<div class="detail">Bonus raté : +${R.bonusChambresPropres} avec ${R.salesToleres} chambres sales au plus.</div>`),
+      signe(s.moral), s.moral < 0);
+
+  const arrivee = jeu.jour + R.delaiLivraison;
+  const conseils = [];
+  if (s.manqueRepas || s.manqueEau) conseils.push("Il manque à manger ou à boire pour ce soir !");
+  if (jeu.sales > R.salesToleres && menagePossible() > 0) conseils.push("Il reste des chambres sales.");
+  if (s.sansChambre) conseils.push("Des mineurs n'ont pas de chambre.");
+  if (jeu.moral < 40 && R.activites.some((a, i) => jeu.jour >= activitePossibleLe(i) && peutPayer(a.prix))) conseils.push("Moral bas : une activité peut aider.");
+  if (jeu.jour === R.dureePartie) conseils.push("Dernier jour : ne dépensez plus que l'utile.");
+  $("conseil").textContent = conseils.join(" ") || "Tout le monde est prêt ? Passez au jour suivant.";
+
+  $("journal").innerHTML = jeu.journal.map(t => `<p>${t}</p>`).join("");
+  $("infoCommande").textContent = arrivee > R.dureePartie
+    ? "Trop tard : ce camion arriverait après la fin de la partie."
+    : `Arrivée le jour ${arrivee}. Repas ${R.prixRepas} $, eau ${R.prixEau} $, camion ${R.fraisCamion} $. Dépôt : ${R.stockMaximum} de chaque au maximum.`;
+  $("infoMenage").textContent = `${R.prixMenage} $ par chambre. Encore ${menagePossible()} possibles aujourd'hui.`;
+  $("infoEmbauche").textContent = `${R.prixEmbauche} $ par mineur, qui rapporte ensuite ${R.gainParMineur} $ par jour. Encore ${embauchePossible()} possibles aujourd'hui.`;
+  $("zoneReparation").hidden = jeu.cassees === 0;
+  $("bReparer").textContent = `Réparer 1 sur ${jeu.cassees} (${dollars(R.prixReparation)})`;
+  $("bReparer").disabled = !peutPayer(R.prixReparation);
+  afficherPrix();
+  if (jeu.fin) afficherFin();
+}
+
+function afficherPrix() {
+  const bouton = (id, texte, prix, permis) => {
+    $(id).textContent = permis && !peutPayer(prix) ? "Pas assez d'argent" : `${texte} (${dollars(prix)})`;
+    $(id).disabled = !permis || !peutPayer(prix);
+  };
+  const repas = lire("qRepas"), eau = lire("qEau"), m = lire("qMenage"), e = lire("qEmbauche");
+  bouton("bCommander", "Commander", prixCommande(repas, eau), repas + eau > 0 && jeu.jour + R.delaiLivraison <= R.dureePartie);
+  bouton("bMenage", "Nettoyer", m * R.prixMenage, m > 0 && m <= menagePossible());
+  bouton("bEmbauche", "Embaucher", e * R.prixEmbauche, e > 0 && e <= embauchePossible());
+}
+
+function ouvrirFenetre(html, action) {
+  $("fenetre").innerHTML = html;
+  $("fenetre").querySelector("button").onclick = () => { $("fenetre").close(); action(); };
+  if (!$("fenetre").open) $("fenetre").showModal();
+}
+function afficherFin() {
+  ouvrirFenetre(jeu.fin.gagne
+    ? `<h2>Gagné !</h2><p>${jeu.fin.raison}</p><p>Score final</p><div id="score">${calculerScore().toLocaleString("fr-FR")}</div><p>${dollars(jeu.argent)} et ${jeu.moral} de moral.</p><button>Rejouer</button>`
+    : `<h2>Perdu au jour ${jeu.jour}</h2><p>${jeu.fin.raison}</p>${jeu.bilanMoral ? `<p>Dernier soir : ${jeu.bilanMoral}.</p>` : ""}<p>Regardez ce qui a coincé, et réessayez : les événements changent à chaque partie.</p><button>Rejouer</button>`,
+    recommencer);
+}
+function recommencer() {
+  nouvellePartie();
+  $("qRepas").value = $("qEau").value = 40; $("qMenage").value = 5; $("qEmbauche").value = 1;
+  afficher();
+}
+
+/* ---------- Les boutons ---------- */
+$("bCommander").onclick = () => { commander(lire("qRepas"), lire("qEau")); afficher(); };
+$("bMenage").onclick = () => { nettoyer(lire("qMenage")); afficher(); };
+$("bEmbauche").onclick = () => { embaucher(lire("qEmbauche")); afficher(); };
+$("bReparer").onclick = () => { reparer(); afficher(); };
+$("vieDuCamp").onclick = clic => {
+  const b = clic.target.closest("button");
+  if (!b) return;
+  const numero = Number(b.dataset.numero);
+  if (b.dataset.type === "activite") faireActivite(numero); else acheterEquipement(numero);
+  afficher();
+};
+$("suivant").onclick = () => {
+  passerLaNuit();
+  $("qMenage").value = menagePossible();   // propose le ménage utile du jour
+  afficher();
+  window.scrollTo(0, 0);
+};
+document.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => {
+  $(b.dataset.pour).value = Math.max(0, lire(b.dataset.pour) + Number(b.dataset.pas));
+  afficherPrix();
+});
+document.querySelectorAll("input").forEach(i => i.oninput = afficherPrix);
+$("fenetre").addEventListener("cancel", e => e.preventDefault());
+
+/* ---------- C'est parti ! ---------- */
+recommencer();
+ouvrirFenetre(`<h2>Bienvenue au camp</h2>
+  <p>Tenez <b>${R.dureePartie} jours</b> à deux, avec la même caisse.</p>
+  <ul>
+    <li><b>Joueur 1</b> commande les repas et l'eau. Attention : le camion met ${R.delaiLivraison} jours à venir.</li>
+    <li><b>Joueur 2</b> s'occupe du ménage, des chambres et des embauches.</li>
+    <li><b>Ensemble</b>, vous pouvez payer des activités et des équipements pour remonter le moral.</li>
+    <li>Si le moral ou l'argent tombe à 0, c'est perdu.</li>
+  </ul>
+  <p>Un indice : avec seulement ${R.mineursDepart} mineurs, le camp perd de l'argent. Parlez-vous avant d'embaucher, car chaque mineur mange, boit et salit !</p>
+  <button>Commencer</button>`, () => {});
+</script>
+</body>
+</html>
