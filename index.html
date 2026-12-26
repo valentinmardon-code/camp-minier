@@ -220,7 +220,7 @@ const REGLAGES = {
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: var(--fond); color: var(--encre); padding-bottom: 150px;
+  body { margin: 0; background: var(--fond); color: var(--encre); padding-bottom: 90px;
          font: 14px/1.5 "Lucida Console", "DejaVu Sans Mono", Consolas, monospace; -webkit-font-smoothing: none; }
   .large { max-width: 1440px; margin: 0 auto; }
   h1 { font-size: 20px; margin: 0; text-shadow: 3px 3px 0 var(--nuit); }
@@ -254,7 +254,7 @@ const REGLAGES = {
   .jauge div { height: 100%; }
 
   /* La carte à gauche, les actions à droite */
-  #jeu { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(350px, 1fr); gap: 20px; align-items: start; }
+  #jeu, footer .large { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(350px, 1fr); gap: 20px; align-items: start; }
   #gauche { display: grid; gap: 16px; }
   #village { position: relative; box-shadow: 0 0 0 4px var(--nuit); background: #c8663a; }
   #monde { display: block; width: 100%; aspect-ratio: 384 / 256; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
@@ -290,8 +290,8 @@ const REGLAGES = {
   #bilanMoral { border-top: 2px dashed var(--trait); margin-top: 8px; padding-top: 8px; }
 
   .pastille { background: var(--mauvais); color: #fff; font-size: 12px; line-height: 1.3; padding: 1px 6px; box-shadow: 0 0 0 2px var(--nuit); }
-  /* Le menu de la mine : 5 boutons, avec un dessin et le nom en dessous. Il reste en haut quand on descend. */
-  #menu { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding: 12px 2px; background: var(--carte); }
+  /* Le menu de la mine : 6 boutons, avec un dessin et le nom en dessous. Il reste en haut quand on descend. */
+  #menu { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; padding: 12px 2px; background: var(--carte); }
   #menu button { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 0 6px; font-size: 12px; background: #f0d9a4; color: var(--encre); box-shadow: 0 0 0 2px var(--nuit); }
   #menu button:hover { background: #fff3da; }
   #menu button[aria-selected="true"] { background: var(--terre); color: #fff; box-shadow: 0 0 0 2px var(--nuit), inset 0 0 0 2px #fff; }
@@ -360,21 +360,19 @@ const REGLAGES = {
   td { padding: 5px 0; border-bottom: 2px dashed var(--trait); vertical-align: top; }
   td:last-child { text-align: right; font-weight: 600; padding-left: 12px; white-space: nowrap; }
 
-  /* Le bilan de ce soir, toujours visible en bas */
-  footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nuit); color: #fff; padding: 10px 20px; z-index: 5; box-shadow: 0 -4px 0 0 var(--terre); }
-  footer .large { display: flex; gap: 20px; align-items: center; justify-content: space-between; }
-  #bilan { flex: 1; min-width: 0; display: grid; gap: 6px; }
-  .ligneBilan { display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; font-size: 12px; line-height: 1.3; }
-  .ligneBilan .total { font-size: 15px; padding: 2px 8px; min-width: 262px; color: var(--nuit); }
-  .total.plus { background: #9fdc8a; } .total.moins { background: #ff9d8a; } .total.neutre { background: #e5cb98; }
-  .jeton { padding: 2px 6px; border: 1px solid; } .jeton b { margin-right: 3px; }
-  .jeton.plus { color: #b6eea4; } .jeton.moins { color: #ffb5a6; } .jeton.rate { color: #d8b98a; border-style: dashed; }
-  .jeton.demain { color: #fff; border-color: transparent; font-weight: 700; } .jeton.demain.moins { color: #ff9d8a; }
-  /* À faire : chaque conseil est un bouton qui ouvre la bonne page */
-  #conseil { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; font-size: 13px; color: var(--or); }
-  #conseil button { background: transparent; color: var(--or); border: 1px solid var(--or); font-size: 12px; padding: 2px 8px; }
-  #conseil button:hover { background: var(--or); color: var(--nuit); }
-  #conseil .danger { background: var(--mauvais); color: #fff; padding: 2px 8px; font-weight: 700; }
+  /* En bas de l'écran : seulement le bouton « Jour suivant ». Il est posé sur le coin de la carte (mêmes colonnes
+     que l'écran au-dessus), pour ne jamais cacher les chiffres et les boutons de droite. */
+  footer { position: fixed; bottom: 0; left: 0; right: 0; padding: 0 20px 18px; z-index: 5; pointer-events: none; }
+  #suivant { justify-self: end; margin-right: 14px; pointer-events: auto; outline: 4px solid var(--nuit); }
+  #suivant:hover { background: #ffd977; }
+  /* La page « Bilan » : ce qu'il y a à faire, puis l'argent et le moral de ce soir, une ligne par raison */
+  .aFaire button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 4px; text-align: left; background: transparent; color: var(--encre); border-bottom: 2px dashed var(--trait); }
+  .aFaire button::after { content: "›"; color: var(--terre); font-size: 18px; line-height: 1; }
+  .aFaire button:last-child { border-bottom: 0; }
+  .aFaire button:hover { background: #fff3da; }
+  .lignesBilan h3 { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
+  .lignesBilan .plus { color: var(--bon); } .lignesBilan .moins { color: var(--mauvais); } .lignesBilan .rate td { opacity: .65; }
+  .lignesBilan tr:last-child td { border-bottom: 0; }
   #suivant { background: var(--or); color: var(--encre); font-size: 17px; padding: 12px 24px; white-space: nowrap; }
   dialog { padding: 26px; max-width: 560px; width: calc(100% - 32px); color: var(--encre); }
   dialog::backdrop { background: rgba(30, 12, 8, .75); }
@@ -408,7 +406,7 @@ const REGLAGES = {
   #tuto #tutoPasser { flex: 0 1 auto; margin-right: auto; background: #f0d9a4; color: var(--encre); }
 
   /* La carte des mines */
-  #region { display: grid; grid-template-columns: minmax(0, max(600px, calc((100vh - 270px) * 1.07))) minmax(330px, 1fr); gap: 20px; align-items: start; }
+  #region, footer.region .large { display: grid; grid-template-columns: minmax(0, max(600px, calc((100vh - 200px) * 1.07))) minmax(330px, 1fr); gap: 20px; align-items: start; }
   #carteRegion { position: relative; box-shadow: 0 0 0 4px var(--nuit); }
   #australie { display: block; width: 100%; aspect-ratio: 300 / 280; image-rendering: pixelated; }
   .site { position: absolute; transform: translate(-50%, -50%); width: 8%; height: 8%; padding: 0; background: transparent; }
@@ -425,7 +423,8 @@ const REGLAGES = {
   #legendeRegion { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 12px; font-size: 13px; background: var(--carte); }
   #legendeRegion i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px solid var(--nuit); vertical-align: -1px; }
   #panneauRegion { --couleur: var(--terre); padding: 16px; }
-  #panneauRegion h2 { color: var(--couleur); }
+  #panneauRegion h2, #bilanRegion h2 { color: var(--terre); }
+  #bilanRegion { padding: 16px; margin-top: 20px; }
   #panneauRegion .ok { margin-top: 8px; }
 
   /* Le passage rapide d'une mine à l'autre */
@@ -462,20 +461,17 @@ const REGLAGES = {
   .maMine .detailMine { flex: 1 1 100%; }
 
   /* Sur un grand écran, la carte du camp reste visible quand on descend dans une page */
-  @media (min-width: 1001px) { #gauche { position: sticky; top: 16px; } }
-  @media (max-width: 1000px) { #region { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 1001px) { #gauche { position: sticky; top: 16px; } #legendeRegion { padding-right: 190px; } }
+  @media (max-width: 1000px) { #region, footer.region .large { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 600px) { .site span { font-size: 9px; padding: 1px 3px; } .site small { font-size: 8px; } #region { gap: 12px; } }
-  @media (max-width: 1000px) { #jeu { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1000px) { #jeu, footer .large { grid-template-columns: minmax(0, 1fr); } #suivant { margin-right: 0; } }
   @media (max-width: 600px) {
     main { padding: 12px; }
     #stats { grid-template-columns: 1fr 1fr; }
     .lieu span { font-size: 10px; line-height: 1.1; padding: 1px 3px; }
     .lieu .chiffre { display: none; }
-    #conseil { font-size: 11px; } #suivant { font-size: 13px; padding: 12px 8px; white-space: normal; }
-    footer { padding: 8px 10px; } footer .large { gap: 10px; }
-    .ligneBilan { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; font-size: 11px; } .ligneBilan .total { font-size: 12px; min-width: 0; padding: 2px 5px; }
-    .ligneBilan > * { flex: none; } .ligneBilan { scrollbar-width: none; } #conseil button:nth-of-type(3) { display: none; }
-    #menu button { font-size: 10px; } #menu { gap: 5px; } #menu img { width: 40px; height: 40px; }
+    footer { padding: 0 12px 14px; } #suivant { font-size: 15px; padding: 12px 16px; }
+    #menu button { font-size: 9.5px; } #menu { gap: 4px; } #menu img { width: 40px; height: 40px; }
     #annonce { padding: 8px; } #annonce h2 { font-size: 15px; } #annonce p { font-size: 12px; } #annonce .icone { width: 32px; height: 32px; } #annonce button { margin-top: 6px; }
   }
 </style>
@@ -505,7 +501,10 @@ const REGLAGES = {
       <section id="carteRegion" aria-label="Carte des mines"><canvas id="australie" width="300" height="280" aria-hidden="true"></canvas></section>
       <div id="legendeRegion"><span><i style="background:var(--j1)"></i>vous gérez</span><span><i style="background:var(--bon)"></i>pilote automatique</span><span><i style="background:var(--or)"></i>shutdown annoncé</span><span><i style="background:var(--mauvais)"></i>problème</span><span><i style="background:var(--j2)"></i>vous pouvez l'acheter</span><span><i style="background:#6d625c"></i>pas encore possible</span></div>
     </div>
-    <section id="panneauRegion" class="carte" aria-live="polite"></section>
+    <div>
+      <section id="panneauRegion" class="carte" aria-live="polite"></section>
+      <section id="bilanRegion" class="carte"><h2>Bilan de ce soir</h2><div class="aFaire"></div><div class="lignesBilan"></div></section>
+    </div>
   </div>
 
   <div id="jeu">
@@ -529,7 +528,7 @@ const REGLAGES = {
           <button class="ok" id="bCabines" style="--couleur: var(--j2)"></button></div>
         <p class="detail" id="infoCabines"></p>
       </section>
-      <!-- Un seul menu : 5 boutons (ajoutés par le code) et une page pour chacun.
+      <!-- Un seul menu : 6 boutons (ajoutés par le code) et une page pour chacun.
            Les bâtiments de la carte ouvrent les mêmes pages. Chaque chose est à un seul endroit. -->
       <section class="carte panneau" id="panneau">
         <div id="menu" role="tablist" aria-label="Menu de la mine"></div>
@@ -591,6 +590,12 @@ const REGLAGES = {
           <div class="action"><h3>Confort : un effet chaque soir</h3><div class="equipements"></div></div>
         </div>
 
+        <div id="page-bilan" role="tabpanel" style="--couleur: var(--terre)">
+          <h2>Bilan de ce soir</h2>
+          <div class="aFaire"></div>
+          <div class="lignesBilan"></div>
+        </div>
+
         <div id="page-embauche" role="tabpanel" style="--couleur: var(--bon)">
           <h2>Embauche</h2>
           <div class="aAcheter"><img class="dessin" id="dessinMineur" alt=""><div>
@@ -623,7 +628,6 @@ const REGLAGES = {
 </main>
 
 <footer><div class="large">
-  <div id="bilan" aria-label="Bilan de ce soir"><div class="ligneBilan" id="ligneArgent"></div><div class="ligneBilan" id="ligneMoral"></div><div id="conseil"></div></div>
   <button id="suivant">Jour suivant</button>
 </div></footer>
 
@@ -647,6 +651,7 @@ const dollars = n => Math.round(n).toLocaleString("fr-FR") + " $";
 const signe = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("fr-FR");
 const borner = (n, min, max) => Math.max(min, Math.min(max, n));
 const auHasard = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const majuscule = texte => texte[0].toUpperCase() + texte.slice(1);
 const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
 const arrondir = n => Math.round(n / 50) * 50;
 const pourcent = n => Math.round(n * 100) + " %";
@@ -1054,7 +1059,7 @@ function calculerSoir() {
 }
 // Ce que la mine va gagner ou perdre ce soir, avec ou sans pilote
 const netDuSoir = () => piloteActif() ? calculerPilote().net : calculerSoir().net;
-// Le même résultat, ligne par ligne : c'est le bilan qu'on voit en bas de l'écran
+// Le même résultat, ligne par ligne : c'est ce qu'on voit dans la page « Bilan »
 function bilanArgent() {
   const auto = piloteActif(), x = auto ? calculerPilote() : calculerSoir();
   return [
@@ -1187,10 +1192,10 @@ function stat(nom, valeur, detail, alerte, page) {
   const contenu = `<div class="nom">${nom}</div><div class="valeur">${valeur}</div><div class="${alerte ? "alerte" : "detail"}">${detail}</div>`;
   return page ? `<button class="carte" data-type="page" data-numero="${page}">${contenu}</button>` : `<div class="carte">${contenu}</div>`;
 }
-// Les choses à faire, en bas de l'écran : [texte, type du bouton, page ou numéro de mine]
-function montrerConseils(liste, sinon) {
-  const danger = argentDemain() <= 0 ? `<span class="danger">Plus d'argent demain : la partie sera perdue !</span>` : "";
-  $("conseil").innerHTML = danger + (liste.length ? "À faire : " + liste.slice(0, 3).map(([texte, type, numero]) => `<button data-type="${type}" data-numero="${numero}">${texte}</button>`).join("") : danger ? "" : sinon);
+// Les choses à faire, dans la page « Bilan » : [texte, type du bouton, page ou numéro de mine]
+function montrerConseils(liste) {
+  remplir(".aFaire", (argentDemain() <= 0 ? `<p class="alerte">Plus d'argent demain : la partie sera perdue !</p>` : "")
+    + (liste.length ? `<h3>À faire</h3>` + liste.map(([texte, type, numero]) => `<button data-type="${type}" data-numero="${numero}">${texte}</button>`).join("") : `<p class="detail">Rien d'urgent à faire.</p>`));
 }
 function reserve(stock, besoin) {
   const j = besoin ? Math.floor(stock / besoin * 10) / 10 : 0;
@@ -1279,6 +1284,7 @@ function dessinerStock(nom, unite, stock, place, arrive, parJour, parPersonne) {
 function afficher() {
   const region = vue === "region";
   $("region").hidden = !region; $("jeu").hidden = region; $("bCarte").hidden = region;
+  document.querySelector("footer").classList.toggle("region", region);
   $("titrePage").textContent = region ? "Mines du Western Australia" : jeu.nom + " (" + R.mines[jeu.numero].minerai.toLowerCase() + ")";
   let points = `<b>Niveau ${societe.niveau} · jour ${jourDuNiveau()} sur ${R.joursParNiveau}</b>`;
   for (let j = 1; j <= R.joursParNiveau; j++) points += `<i class="${j < jourDuNiveau() ? "passe" : j === jourDuNiveau() ? "actuel" : ""}"></i>`;
@@ -1291,24 +1297,23 @@ function afficher() {
   else if (societe.messages.length) afficherMessages();
 }
 
-/* ---------- Le bilan de ce soir, en bas de l'écran ----------
+/* ---------- Le bilan de ce soir, dans la page « Bilan » ----------
    Dans une mine : son argent et son moral. Sur la carte : l'argent de toutes les mines ensemble. */
 function afficherBilan() {
   const dansLaMine = vue === "camp", lignes = {};
   (dansLaMine ? [jeu] : mesMines()).forEach(m => dans(m, bilanArgent).forEach(([montant, texte]) => lignes[texte] = (lignes[texte] || 0) + montant));
   const total = Object.values(lignes).reduce((t, n) => t + n, 0), demain = argentDemain();
-  const jeton = (n, texte, classe) => `<span class="jeton ${classe || (n > 0 ? "plus" : "moins")}"><b>${signe(n)}</b> ${/^\d/.test(texte) ? "pour " : ""}${texte}</span>`;
-  const titre = (texte, n, unite) => `<b class="total ${n < 0 ? "moins" : "plus"}">${texte} : ${signe(n)}${unite}</b>`;
-  $("ligneArgent").innerHTML = titre("Argent ce soir", total, " $") + `<span class="jeton demain ${demain <= 0 ? "moins" : ""}">Demain : ${dollars(demain)}</span>`
-    + Object.keys(lignes).map(texte => jeton(lignes[texte], texte)).join("");
-  $("ligneMoral").hidden = !dansLaMine;
-  if (!dansLaMine) return;
+  const ligne = (n, texte, classe) => `<tr class="${classe || ""}"><td>${texte}</td><td class="${classe ? "" : n > 0 ? "plus" : "moins"}">${signe(n)}</td></tr>`;
+  const partie = (texte, n, unite, lignes) => `<div class="action"><h3><span>${texte}</span><span class="${n < 0 ? "moins" : "plus"}">${signe(n) + unite}</span></h3><table>${lignes}</table></div>`;
+  const argent = partie("Argent ce soir", total, " $", Object.keys(lignes).map(texte => ligne(lignes[texte], majuscule(texte))).join("")
+    + `<tr><td><b>Il vous restera demain</b></td><td class="${demain <= 0 ? "moins" : ""}">${dollars(demain)}</td></tr>`);
+  if (!dansLaMine) return remplir(".lignesBilan", argent);
   const s = calculerSoir();
-  $("ligneMoral").innerHTML = piloteActif()
-    ? `<b class="total neutre">Moral ce soir : automatique</b><span class="jeton rate">le chef de mine le ramène vers ${R.pilote.moral}</span>`
-    : titre("Moral ce soir", s.moral, "") + s.causes.map(c => jeton(c.points, c.texte)).join("")
-      + (s.bienNourris ? "" : jeton(R.bonusBienNourris, "raté : tout le monde doit manger et boire", "rate"))
-      + (s.chambresPropres ? "" : jeton(R.bonusChambresPropres, `raté : ${R.salesToleres} chambres sales au plus`, "rate"));
+  remplir(".lignesBilan", argent + (piloteActif()
+    ? `<div class="action"><h3>Moral ce soir</h3><p class="detail">Automatique : le chef de mine le ramène vers ${R.pilote.moral}.</p></div>`
+    : partie("Moral ce soir", s.moral, "", s.causes.map(c => ligne(c.points, majuscule(c.texte))).join("")
+      + (s.bienNourris ? "" : ligne(R.bonusBienNourris, "Raté : tout le monde doit manger et boire", "rate"))
+      + (s.chambresPropres ? "" : ligne(R.bonusChambresPropres, `Raté : ${R.salesToleres} chambres sales au plus`, "rate")))));
 }
 // L'argent qu'on aura demain matin, avec toutes les mines
 const argentDemain = () => societe.argent + mesMines().reduce((t, m) => t + dans(m, netDuSoir), 0);
@@ -1318,7 +1323,7 @@ function afficherRegion() {
   const total = mesMines().reduce((t, m) => t + dans(m, netDuSoir), 0), pilotes = mesMines().filter(m => m.pilote).length;
   const alertes = mesMines().filter(m => etatMine(m)[0] === "alerte"), prevus = mesMines().filter(m => etatMine(m)[0] === "annonce");
   $("stats").innerHTML =
-    stat("Argent", dollars(societe.argent), "Ce soir : " + signe(total) + " $", societe.argent < 2000) +
+    stat("Argent", dollars(societe.argent), argentDemain() <= 0 ? "Demain : partie perdue !" : "Ce soir : " + signe(total) + " $", societe.argent < 2000 || argentDemain() <= 0) +
     stat("Mines", mesMines().length + " / " + R.mines.length, pilotes + " en pilote automatique") +
     stat("Moral moyen", moralMoyen() + " / 100", "Toutes les mines", moralMoyen() < R.moralCritique) +
     stat("Shutdown", mesMines().filter(m => m.shutdown).map(m => m.nom)[0] || "Aucun", mesMines().filter(m => m.shutdown).map(m => m.shutdown.etat === "encours" ? "en cours" : "dans " + pluriel(m.shutdown.reste, "jour"))[0] || "Rien de prévu", prevus.length || alertes.some(m => m.shutdown)) +
@@ -1353,8 +1358,7 @@ function afficherRegion() {
   // Les mines où il y a quelque chose à faire, les plus urgentes d'abord
   const versMine = (liste, texte) => liste.map(a => [`${a.nom} : ${souci(a) || texte}`, "entrer", a.numero]);
   const libres = mesMines().filter(mine => dans(mine, chantierPossible));
-  montrerConseils([...versMine(alertes, "shutdown en cours"), ...versMine(prevus, "préparer le shutdown"), ...versMine(libres.filter(m => !alertes.includes(m) && !prevus.includes(m)), "lancer un chantier")],
-    "Cliquez sur une mine pour y entrer. « Jour suivant » fait avancer toutes vos mines.");
+  montrerConseils([...versMine(alertes, "shutdown en cours"), ...versMine(prevus, "préparer le shutdown"), ...versMine(libres.filter(m => !alertes.includes(m) && !prevus.includes(m)), "lancer un chantier")]);
 }
 
 /* ---------- L'intérieur d'une mine ---------- */
@@ -1420,7 +1424,7 @@ function afficherCamp() {
 
   const couleur = jeu.moral < R.moralCritique ? "var(--mauvais)" : jeu.moral < 60 ? "#c77700" : "var(--bon)";
   $("stats").innerHTML =
-    stat("Argent", dollars(jeu.argent), "Cette mine, ce soir : " + signe(netDuSoir()) + " $", jeu.argent < 2000) +
+    stat("Argent", dollars(jeu.argent), argentDemain() <= 0 ? "Demain : partie perdue !" : "Cette mine, ce soir : " + signe(netDuSoir()) + " $", jeu.argent < 2000 || argentDemain() <= 0, "bilan") +
     stat("Moral", jeu.moral + " / 100", `<div class="jauge"><div style="width:${jeu.moral}%;background:${couleur}"></div></div>${auto ? "Géré par le pilote" : "Ce soir : " + signe(s.moral)}${jeu.moral < R.moralCritique ? ". Des mineurs s'en vont !" : ""}`, jeu.moral < R.moralCritique, "moral") +
     stat("Repas", jeu.nourriture + " / " + placeRepas(), s.besoinRepas + " par jour, " + reserve(jeu.nourriture, s.besoinRepas), !auto && jeu.nourriture < 2 * s.besoinRepas, "stockage") +
     stat("Eau", jeu.eau + " / " + placeEau(), s.besoinEau + " par jour, " + reserve(jeu.eau, s.besoinEau), !auto && jeu.eau < 2 * s.besoinEau, "stockage") +
@@ -1506,11 +1510,11 @@ function afficherCamp() {
   const aFaire = choseAFaire(), places = placesLibres();
   document.querySelectorAll("[data-page]").forEach(b => {
     const pastille = b.querySelector(".pastille"), nom = b.dataset.page;
-    pastille.hidden = !aFaire.some(c => c[2] === nom);
+    pastille.hidden = nom === "bilan" ? argentDemain() > 0 : !aFaire.some(c => c[2] === nom);
     pastille.textContent = nom === "embauche" ? "+" + places : "!";
   });
 
-  montrerConseils([...aFaire, ...mesMines().filter(m => m !== jeu && etatMine(m)[0] === "alerte").map(m => [`${m.nom} : ${souci(m) || "shutdown en cours"}`, "entrer", m.numero])], "Tout est prêt : passez au jour suivant.");
+  montrerConseils([...aFaire, ...mesMines().filter(m => m !== jeu && etatMine(m)[0] === "alerte").map(m => [`${m.nom} : ${souci(m) || "shutdown en cours"}`, "entrer", m.numero])]);
 
   $("infoMenage").textContent = `${R.prixMenage} $ par chambre. Encore ${menagePossible()} possibles aujourd'hui.`;
   const rapporte = rapporteMineur();
@@ -2065,6 +2069,8 @@ const DESSINS = [
     [[4, 3, 6, 3], [14, 3, 6, 3], [2, 5, 20, 7], [4, 12, 16, 3], [6, 15, 12, 2], [8, 17, 8, 2], [10, 19, 4, 2]].forEach(([x, y, l, h]) => rect(x, y, l, h, "#d8433a")); rect(5, 5, 4, 3, "#ffb3a0"); }],
   [/menu mine/i, () => {
     rect(1, 18, 22, 5, "#7b3018"); rect(4, 14, 16, 5, "#98401f"); boite(8, 13, 8, 10, "#140807"); rect(5, 4, 2, 15, "#2b1512"); rect(17, 4, 2, 15, "#2b1512"); rect(3, 3, 18, 2, "#2b1512"); boite(9, 0, 6, 6, "#ffc94d"); rect(11, 6, 1, 9, "#2b1512"); rect(6, 9, 12, 1, "#a8713a"); }],
+  [/menu bilan/i, () => { boite(4, 2, 16, 20, "#fffdf6"); rect(8, 0, 8, 4, "#2b1512"); rect(9, 1, 6, 2, "#ffc94d");
+    [[7, 7, "#2f7d3b"], [7, 11, "#d8433a"], [7, 15, "#2f7d3b"]].forEach(([x, y, c]) => { rect(x, y, 2, 2, c); rect(x + 3, y, 7, 2, "#8f7a5a"); }); }],
   [/menu village/i, () => g.drawImage(MAISON.occupee, 2, 2)],
   [/./, () => { boite(3, 6, 18, 15, "#c98f50"); rect(4, 12, 16, 2, "#8f5d2c"); }]
 ].map(([mot, dessin]) => [mot, image(24, 24, dessin).toDataURL()]);
@@ -2268,8 +2274,8 @@ function animer(maintenant) {
 }
 
 /* ---------- Le menu de la mine et les bâtiments cliquables ----------
-   Un bouton du menu, un bâtiment, une case du haut ou un conseil du bas : tout ouvre une de ces 5 pages. */
-const PAGES = { mine: "Mine", stockage: "Stockage", village: "Village", moral: "Moral", embauche: "Embauche" };
+   Un bouton du menu, un bâtiment, une case du haut ou une chose à faire : tout ouvre une de ces 6 pages. */
+const PAGES = { mine: "Mine", stockage: "Stockage", village: "Village", moral: "Moral", embauche: "Embauche", bilan: "Bilan" };
 function ouvrirPage(nom) {
   for (const p in PAGES) $("page-" + p).hidden = p !== nom;
   document.querySelectorAll("[data-page]").forEach(b => b.setAttribute("aria-selected", b.dataset.page === nom));
@@ -2349,8 +2355,8 @@ const TUTORIEL = [
     texte: () => `Avec de meilleurs équipements, chaque mineur rapporte plus. Un chantier dure quelques jours, et on en fait un seul à la fois.` },
   { titre: "Moral", montrer: "[data-page=moral]",
     texte: () => `Si le moral baisse trop, venez ici : un barbecue ou un concert, et ça repart ! Une <b>pastille rouge</b> sur un bouton veut dire qu'il y a quelque chose à y faire.` },
-  { titre: "Le bilan de ce soir", montrer: "#bilan",
-    texte: () => `Avant de finir la journée, regardez ce que vous allez gagner ou perdre. Perdus ? Cliquez sur un bouton <b>« À faire »</b> : il vous emmène au bon endroit.` },
+  { titre: "Bilan", page: "bilan", montrer: "#page-bilan .lignesBilan .action",
+    texte: () => `Ici, vous voyez ce que vous allez <b>gagner ou perdre ce soir</b>, et pourquoi. Perdus ? En haut de cette page, <b>« À faire »</b> vous dit quoi faire : cliquez dessus.` },
   { titre: "La journée est finie", montrer: "#suivant", consigne: "Cliquez sur « Jour suivant ».", fait: () => societe.jour > 1,
     texte: () => `Tout est prêt pour cette nuit.` },
   { titre: "À vous de jouer !", suite: "Jouer",
@@ -2373,7 +2379,7 @@ function suivreTuto() {
   if (TUTORIEL[tuto.etape].fait && TUTORIEL[tuto.etape].fait()) tuto.etape++;
   const n = tuto.etape, e = TUTORIEL[n], { ouvrir, zone } = cibleTuto(), dernier = n === TUTORIEL.length - 1;
   // Si le joueur ne peut pas faire l'action (pas assez d'argent...), on lui laisse le bouton « Suivant »
-  const agir = !!(e.fait && zone && (zone.matches("button:enabled") || zone.querySelector(".ok:enabled")));
+  const agir = !!((e.fait || ouvrir) && zone && (zone.matches("button:enabled") || zone.querySelector(".ok:enabled")));
   const affiche = [n, !!ouvrir, agir].join(), nouveau = affiche !== tuto.affiche;
   if (nouveau) {
     tuto.affiche = affiche;
@@ -2415,8 +2421,8 @@ function placerTuto(zone, nouveau) {
 // Pendant le tutoriel, seuls la bulle et l'endroit éclairé réagissent aux clics : impossible de se perdre
 document.addEventListener("click", clic => {
   if (!tuto || $("fenetre").open || $("tuto").contains(clic.target)) return;
-  const { zone } = cibleTuto();
-  if (TUTORIEL[tuto.etape].fait && zone && zone.contains(clic.target)) return;
+  const { ouvrir, zone } = cibleTuto();
+  if ((ouvrir || TUTORIEL[tuto.etape].fait) && zone && zone.contains(clic.target)) return;
   clic.stopPropagation(); clic.preventDefault();
   $("tuto").classList.remove("non"); void $("tuto").offsetWidth; $("tuto").classList.add("non");
 }, true);
