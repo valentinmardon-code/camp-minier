@@ -412,7 +412,7 @@ const REGLAGES = {
   .ligne label { flex: 1 1 100px; }
 
   button { font: inherit; font-weight: 700; border-radius: 0; cursor: pointer; border: 0; padding: 8px 12px; }
-  .pas, .ok, #suivant, #bCarte, #bDebuter, dialog button { box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .28), inset 3px 3px 0 rgba(255, 255, 255, .28), 0 0 0 2px var(--nuit); }
+  .pas, .ok, #suivant, #bCarte, #accueil button, dialog button { box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .28), inset 3px 3px 0 rgba(255, 255, 255, .28), 0 0 0 2px var(--nuit); }
   .pas:active, .ok:active, #suivant:active, dialog button:active { box-shadow: inset 3px 3px 0 rgba(0, 0, 0, .28), 0 0 0 2px var(--nuit); }
   button:disabled { background: #cdb48c !important; color: #5d4334 !important; cursor: not-allowed; }
   button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #ffb000; outline-offset: 2px; }
@@ -473,10 +473,13 @@ const REGLAGES = {
 
   /* L'écran d'accueil */
   #accueil { position: fixed; inset: 0; z-index: 10; background: var(--fond); display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; text-align: center; overflow: auto; }
-  #accueil canvas { width: min(860px, 92vw); max-height: 56vh; object-fit: cover; image-rendering: pixelated; box-shadow: 0 0 0 4px var(--nuit); }
+  #accueil canvas { width: min(860px, 100vw - 56px); max-height: 46vh; object-fit: cover; image-rendering: pixelated; box-shadow: 0 0 0 4px var(--nuit); }
   #accueil h1 { color: #fff; font-size: clamp(22px, 4vw, 38px); }
   #accueil p { color: #fbe9c0; max-width: 60ch; }
-  #bDebuter { background: var(--or); color: var(--encre); font-size: 22px; padding: 14px 36px; }
+  #accueil button { background: var(--or); color: var(--encre); font-size: 22px; padding: 14px 36px; }
+  #accueil #bContinuer small { display: block; font-size: 13px; font-weight: 400; margin-top: 4px; }
+  #bContinuer:not([hidden]) + #bDebuter { background: #f0d9a4; font-size: 15px; padding: 10px 20px; }
+  #accueil #infoSauvegarde { font-size: 13px; }
 
   /* Le tutoriel : tout devient sombre, sauf l'endroit où il faut regarder */
   #tutoCadre { position: fixed; z-index: 7; pointer-events: none; outline: 4px solid var(--or); box-shadow: 0 0 0 300vmax rgba(30, 12, 8, .62); }
@@ -612,7 +615,9 @@ const REGLAGES = {
   <canvas id="titre" width="320" height="140" aria-hidden="true"></canvas>
   <h1>Camp minier de l'outback</h1>
   <p>Partez d'une seule mine d'or, et devenez les patrons de tout le Western Australia.</p>
+  <button id="bContinuer" hidden></button>
   <button id="bDebuter">Débuter</button>
+  <p id="infoSauvegarde"></p>
 </div>
 
 <header><div class="large">
@@ -1873,6 +1878,7 @@ function dessinerStock(nom, unite, stock, place, arrive, parJour, parPersonne) {
 }
 
 function afficher() {
+  sauver();
   const region = vue === "region";
   $("region").hidden = !region; $("jeu").hidden = region; $("bCarte").hidden = region;
   document.querySelector("footer").classList.toggle("region", region);
@@ -2209,6 +2215,86 @@ function entrer(numero) {
   preparerChamps();
   afficher();
   window.scrollTo(0, 0);
+}
+
+/* ---------- La sauvegarde ----------
+   La partie est gardée dans le navigateur de l'ordinateur, à chaque action : on peut fermer la page et revenir.
+   On garde seulement la partie, pas les réglages : si vous changez un prix, il change aussi dans une partie commencée.
+   Si une modification du jeu rend les vieilles parties impossibles à continuer, ajoutez 1 à VERSION_SAUVEGARDE. */
+const VERSION_SAUVEGARDE = 1, NOM_SAUVEGARDE = "camp-minier";
+let partieLancee = false;   // rien n'est sauvegardé tant qu'on est sur l'écran d'accueil
+function sauver() {
+  if (!partieLancee) return;
+  try {
+    if (societe.fin) return localStorage.removeItem(NOM_SAUVEGARDE);   // partie finie : rien à continuer
+    localStorage.setItem(NOM_SAUVEGARDE, JSON.stringify({
+      version: VERSION_SAUVEGARDE, societe, mine: jeu.numero, vue, mineChoisie,
+      facons: R.mines.map(m => m.facon || ""),   // pour savoir si une mine a changé de façon de jouer depuis
+      tuto: tuto && { etape: tuto.etape && tuto.etape.titre, debut: tuto.debut.map(e => e.titre), lecons: tuto.lecons.map(e => e.titre), jour: tuto.jour }
+    }));
+  } catch (erreur) { /* le navigateur refuse : on joue sans sauvegarde (c'est écrit sur l'écran d'accueil) */ }
+}
+function sauvegardePossible() {
+  try { localStorage.setItem(NOM_SAUVEGARDE + "-essai", "1"); localStorage.removeItem(NOM_SAUVEGARDE + "-essai"); return true; } catch (erreur) { return false; }
+}
+// La partie gardée, ou null s'il n'y en a pas. "vieille" = elle vient d'une version trop différente du jeu.
+function lireSauvegarde() {
+  try {
+    const texte = localStorage.getItem(NOM_SAUVEGARDE);
+    if (!texte) return null;
+    const s = JSON.parse(texte), numeros = Object.keys(s.societe.mines);
+    const bonne = s.version === VERSION_SAUVEGARDE && Number.isFinite(s.societe.argent) && s.societe.jour >= 1 && numeros.includes(String(s.mine)) && numeros.every(n => R.mines[n]);
+    return bonne ? s : { vieille: true };
+  } catch (erreur) { return { vieille: true }; }
+}
+// Remet en place une partie gardée. On part d'une partie neuve, puis on remplace par ce qui a été gardé :
+// comme ça, ce qui a été ajouté au jeu depuis la sauvegarde existe aussi.
+function reprendrePartie(s) {
+  const simple = x => x !== null && typeof x === "object" && !Array.isArray(x);
+  try {
+    nouvellePartie();
+    Object.assign(societe, s.societe, { mines: {} });
+    for (const [numero, gardee] of Object.entries(s.societe.mines)) {
+      const mine = creerMine(Number(numero));
+      if (s.facons[numero] !== (R.mines[numero].facon || "")) delete gardee.special;
+      for (const nom in gardee) mine[nom] = simple(mine[nom]) && simple(gardee[nom]) ? { ...mine[nom], ...gardee[nom] } : gardee[nom];
+      mine.nom = R.mines[numero].nom;
+    }
+    // On vérifie que chaque mine marche avant de continuer
+    mesMines().forEach(m => dans(m, () => { calculerSoir(); if (faconActive()) facon().html(journee()); }));
+    const etapes = (liste, titres) => titres.map(titre => liste.find(e => e.titre === titre)).filter(Boolean);
+    tuto = s.tuto && R.tutoriel ? { etape: etapes([...DEBUT, ...LECONS], [s.tuto.etape])[0] || null, debut: etapes(DEBUT, s.tuto.debut), lecons: etapes(LECONS, s.tuto.lecons), jour: s.tuto.jour, affiche: "" } : null;
+    entrer(s.mine);
+    if (s.vue === "region") { vue = "region"; mineChoisie = s.mineChoisie; afficher(); }
+    return true;
+  } catch (erreur) {
+    console.error(erreur);
+    tuto = null;
+    recommencer();
+    return false;
+  }
+}
+// L'écran d'accueil : continuer la partie gardée, ou en commencer une nouvelle
+function preparerAccueil(probleme) {
+  const s = probleme ? { vieille: true } : lireSauvegarde(), reprise = !!s && !s.vieille;
+  $("bContinuer").hidden = !reprise;
+  if (reprise) $("bContinuer").innerHTML = `Continuer ma partie<small>Niveau ${s.societe.niveau}, ${leJour(s.societe.jour)} · ${pluriel(Object.keys(s.societe.mines).length, "mine")} · ${dollars(s.societe.argent)}</small>`;
+  $("bDebuter").textContent = reprise ? "Nouvelle partie" : "Débuter";
+  $("infoSauvegarde").textContent = !sauvegardePossible() ? "Attention : ce navigateur bloque la sauvegarde. Gardez la page ouverte pour ne pas perdre votre partie."
+    : s && s.vieille ? "Votre ancienne partie ne marche plus avec cette version du jeu. Il faut en commencer une nouvelle."
+    : "Votre partie est sauvegardée toute seule, sur cet ordinateur.";
+  $("bContinuer").onclick = () => {
+    if (!reprendrePartie(s)) return preparerAccueil(true);
+    $("accueil").hidden = true;
+    partieLancee = true; sauver();
+  };
+  let sur = !reprise;   // s'il y a déjà une partie, on demande avant de l'effacer
+  $("bDebuter").onclick = () => {
+    if (!sur) { sur = true; $("bDebuter").textContent = "Effacer ma partie et recommencer\u00a0?"; return; }
+    $("accueil").hidden = true;
+    partieLancee = true; sauver();
+    lancerTuto();
+  };
 }
 
 /* ---------- Les boutons ---------- */
@@ -3068,7 +3154,7 @@ function suivreTuto() {
   const agir = !!((e.fait || ouvrir) && zone && (zone.matches("button:enabled") || zone.querySelector(".ok:enabled")));
   const affiche = [e.titre, !!ouvrir, agir].join(), nouveau = affiche !== tuto.affiche;
   if (nouveau) {
-    tuto.affiche = affiche;
+    tuto.affiche = affiche; sauver();
     $("tuto").innerHTML = `<div class="entete"><img src="${TENUE_MAIRE[0].toDataURL()}" alt=""><div>
         ${numero ? `<div class="detail">${lecon ? "Le conseil du maire" : `Étape ${numero} sur ${DEBUT.length - 1}`}</div>` : ""}<h2 id="tutoTitre">${e.titre}</h2></div></div>
       <p>${e.texte()}</p>${agir ? `<p class="consigne">${ouvrir ? `Ouvrez la page « ${PAGES[e.page]} ».` : e.consigne}</p>` : ""}
@@ -3117,7 +3203,7 @@ document.addEventListener("click", clic => {
 /* ---------- C'est parti ! ---------- */
 recommencer();
 peindreTitre();
-$("bDebuter").onclick = () => { $("accueil").hidden = true; lancerTuto(); };
+preparerAccueil();
 requestAnimationFrame(animer);
 </script>
 </body>
