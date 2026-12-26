@@ -22,27 +22,86 @@ const REGLAGES = {
   hausseFatigue: 0.5,          // à chaque niveau, un demi-point de moral en moins chaque soir...
   fatigueMaximum: 7,           // ...mais jamais plus que ce nombre
   primeNiveau: 2000,           // $ gagnés en passant un niveau
-  argentDepart: 10000,         // en $
-  mineursDepart: 20,           // dans chaque mine, le jour où on l'ouvre
+  argentDepart: 12000,         // en $
   moralDepart: 70,             // entre 0 et 100
 
   // --- Les mines du Western Australia ---
   // La première est offerte au début. prix = pour l'acheter ; gain = $ par mineur et par jour ;
-  // frais = $ payés chaque soir (salaires, essence, électricité) ; lon et lat = sa place sur la carte.
+  // frais = $ payés chaque soir (salaires, essence, électricité) ; mineurs et chambres = au départ ;
+  // lon et lat = sa place sur la carte. Le défi de chaque mine est juste en dessous.
   mines: [
-    { nom: "Poussière Rouge", minerai: "Or",           prix: 10000,   gain: 180, frais: 3500, couleur: "#ffc94d", lon: 121.5, lat: -30.7 },
-    { nom: "Mulga Creek",     minerai: "Nickel",       prix: 20000,   gain: 200, frais: 3600, couleur: "#b9c4a0", lon: 120.7, lat: -27.7 },
-    { nom: "Sable Noir",      minerai: "Titane",       prix: 45000,   gain: 215, frais: 3800, couleur: "#4c4a57", lon: 115.9, lat: -29.7 },
-    { nom: "Vieux Karri",     minerai: "Lithium",      prix: 90000,   gain: 240, frais: 4000, couleur: "#d9b8e8", lon: 116.6, lat: -33.4 },
-    { nom: "Dune Blanche",    minerai: "Sel",          prix: 170000,  gain: 255, frais: 4200, couleur: "#ffffff", lon: 115.0, lat: -24.6 },
-    { nom: "Colline de Fer",  minerai: "Fer",          prix: 300000,  gain: 290, frais: 4800, couleur: "#d8433a", lon: 119.9, lat: -24.0 },
-    { nom: "Grand Varan",     minerai: "Manganèse",    prix: 500000,  gain: 310, frais: 5100, couleur: "#8a6ab0", lon: 117.4, lat: -21.7 },
-    { nom: "Spinifex",        minerai: "Cuivre",       prix: 800000,  gain: 345, frais: 5600, couleur: "#f0702c", lon: 122.9, lat: -21.3 },
-    { nom: "Lac Fantôme",     minerai: "Potasse",      prix: 1200000, gain: 370, frais: 6000, couleur: "#ffb3a0", lon: 125.6, lat: -26.0 },
-    { nom: "Vieux Boab",      minerai: "Terres rares", prix: 1800000, gain: 420, frais: 6800, couleur: "#5fd08a", lon: 124.9, lat: -18.6 },
-    { nom: "Diamant Rose",    minerai: "Diamant",      prix: 2700000, gain: 500, frais: 8000, couleur: "#ff9ad5", lon: 127.6, lat: -16.4 },
+    { nom: "Poussière Rouge", minerai: "Or",           prix: 10000,   gain: 180, frais: 3200, mineurs: 20, chambres: 30, couleur: "#ffc94d", lon: 121.5, lat: -30.7,
+      defi: { texte: "La mine d'école : aucun piège." } },
+    { nom: "Mulga Creek",     minerai: "Nickel",       prix: 20000,   gain: 200, frais: 3600, mineurs: 20, chambres: 30, couleur: "#b9c4a0", lon: 120.7, lat: -27.7,
+      defi: { texte: "Loin de tout : les camions mettent 1 jour de plus.", livraison: 1 } },
+    { nom: "Sable Noir",      minerai: "Titane",       prix: 45000,   gain: 215, frais: 3800, mineurs: 22, chambres: 32, couleur: "#4c4a57", lon: 115.9, lat: -29.7,
+      defi: { texte: "Le sable entre partout : les chambres se salissent plus vite.", salissure: 1.5 } },
+    { nom: "Vieux Karri",     minerai: "Lithium",      prix: 90000,   gain: 240, frais: 4000, mineurs: 24, chambres: 34, couleur: "#d9b8e8", lon: 116.6, lat: -33.4,
+      defi: { texte: "Il fait bon dans la forêt (moral +1), mais embaucher coûte 2 fois plus cher.", fatigue: -1, embauche: 2 } },
+    { nom: "Dune Blanche",    minerai: "Sel",          prix: 170000,  gain: 255, frais: 4200, mineurs: 26, chambres: 36, couleur: "#ffffff", lon: 115.0, lat: -24.6,
+      defi: { texte: "Du sel partout : l'eau douce coûte 3 fois plus cher.", eau: 3 } },
+    { nom: "Colline de Fer",  minerai: "Fer",          prix: 300000,  gain: 290, frais: 4800, mineurs: 28, chambres: 38, couleur: "#d8433a", lon: 119.9, lat: -24.0,
+      defi: { texte: "Des machines énormes : les shutdowns coûtent 40 % de plus.", shutdown: 1.4 } },
+    { nom: "Grand Varan",     minerai: "Manganèse",    prix: 500000,  gain: 310, frais: 5100, mineurs: 30, chambres: 40, couleur: "#8a6ab0", lon: 117.4, lat: -21.7,
+      defi: { texte: "Sur la côte : les cyclones sont fréquents.", evenement: "Cyclone" } },
+    { nom: "Spinifex",        minerai: "Cuivre",       prix: 800000,  gain: 345, frais: 5600, mineurs: 32, chambres: 42, couleur: "#f0702c", lon: 122.9, lat: -21.3,
+      defi: { texte: "En plein désert : canicules fréquentes, et camions plus lents.", evenement: "Canicule", livraison: 1 } },
+    { nom: "Lac Fantôme",     minerai: "Potasse",      prix: 1200000, gain: 370, frais: 6000, mineurs: 34, chambres: 44, couleur: "#ffb3a0", lon: 125.6, lat: -26.0,
+      defi: { texte: "Très isolée : le moral baisse de 2 points de plus chaque soir.", fatigue: 2 } },
+    { nom: "Vieux Boab",      minerai: "Terres rares", prix: 1800000, gain: 420, frais: 6800, mineurs: 36, chambres: 46, couleur: "#5fd08a", lon: 124.9, lat: -18.6,
+      defi: { texte: "Saison des pluies : la route est souvent inondée.", evenement: "Route inondée" } },
+    { nom: "Diamant Rose",    minerai: "Diamant",      prix: 2700000, gain: 500, frais: 8000, mineurs: 40, chambres: 50, couleur: "#ff9ad5", lon: 127.6, lat: -16.4,
+      defi: { texte: "Chaleur extrême : on boit 1,5 fois plus d'eau.", soif: 1.5 } },
   ],
-  rabaisReouverture: 0.5,      // une mine perdue se rachète à la moitié de son prix
+  profondeurPourAcheter: 2,    // chaque mine doit être au souterrain (2) avant d'en acheter une autre
+  heritage: 0.5,               // une nouvelle mine démarre avec la moitié des niveaux de votre meilleure mine
+  rabaisReouverture: 0.5,      // une mine perdue se rachète à la moitié de son prix, avec ses équipements
+
+  // --- Dans la mine : les profondeurs ---
+  // production = ce que rapporte chaque mineur est multiplié par ce nombre.
+  // recherche = points à trouver par les géologues (junior 1 par jour, confirmé 2, expert 3).
+  // ingenieurs = niveau qu'il faut pour ouvrir (1 junior, 2 confirmé, 3 expert) ; jours = durée du chantier.
+  profondeurs: [
+    { nom: "Surface",    production: 1 },
+    { nom: "Souterrain", production: 1.2, recherche: 10, prix: 10000, jours: 8,  ingenieurs: 1 },
+    { nom: "Grand fond", production: 1.5, recherche: 26, prix: 45000, jours: 10, ingenieurs: 2 },
+  ],
+
+  // --- Dans la mine : les équipements ---
+  // On les installe dans l'ordre. gain = $ de plus par mineur et par jour ; profondeur = 1, 2 ou 3.
+  // Dans une mine plus riche, les prix et les gains sont plus grands.
+  machines: [
+    { nom: "Marteaux-piqueurs", prix: 2000,  gain: 30, jours: 3, profondeur: 1 },
+    { nom: "Foreuse",           prix: 3500,  gain: 35, jours: 4, profondeur: 1 },
+    { nom: "Camions géants",    prix: 6000,  gain: 40, jours: 5, profondeur: 1 },
+    { nom: "Tapis roulant",     prix: 10000, gain: 40, jours: 5, profondeur: 2 },
+    { nom: "Concasseur",        prix: 16000, gain: 45, jours: 6, profondeur: 2 },
+    { nom: "Ventilation",       prix: 24000, gain: 50, jours: 6, profondeur: 2 },
+    { nom: "Foreuse géante",    prix: 36000, gain: 50, jours: 7, profondeur: 3 },
+    { nom: "Usine de tri",      prix: 52000, gain: 55, jours: 8, profondeur: 3 },
+    { nom: "Robots mineurs",    prix: 75000, gain: 60, jours: 8, profondeur: 3 },
+  ],
+
+  // --- Dans la mine : les équipes (junior, confirmé, expert) ---
+  joursExperience: 10,         // jours de travail avant de pouvoir passer au niveau suivant
+  equipes: {
+    ingenieurs: {
+      prix: [3000, 8000, 20000], salaire: [250, 500, 900],
+      chantier: 1,             // jours de chantier en moins, à chaque niveau
+      shutdown: 15,            // % en moins sur le coût des shutdowns, à chaque niveau
+      pilote: 4                // % de production en plus avec le pilote automatique, à chaque niveau
+    },
+    geologues: {
+      prix: [2500, 7000, 18000], salaire: [200, 450, 800],
+      gain: 5                  // % de production en plus (meilleur minerai), à chaque niveau
+    }
+  },
+
+  // --- Les transferts de mineurs d'une mine à l'autre ---
+  transfert: {
+    prix: 100,                 // $ par mineur
+    minimum: 10                // il doit rester au moins 10 mineurs au départ
+  },
 
   // --- Le pilotage automatique ---
   pilote: {
@@ -77,7 +136,6 @@ const REGLAGES = {
   joursDeStockConseilles: 5,   // si un dépôt plein tient moins de 5 jours, le jeu conseille de l'agrandir
 
   // --- Chambres, ménage, embauches (1 mineur = 1 chambre) ---
-  nombreChambres: 30,
   chambresSalesDepart: 5,
   salissureParMineur: 0.4,     // 0.4 = chaque nuit, 4 chambres occupées sur 10 deviennent sales
                                // (1 = toutes les chambres sales chaque matin, 0 = jamais)
@@ -114,16 +172,15 @@ const REGLAGES = {
     { nom: "Climatisation",          prix: 1200, moralParSoir: 3 },
   ],
 
-  // --- Les améliorations ---
-  // prix = prix de la 1re fois ; effet = ce qu'on gagne à chaque fois ; max = nombre d'achats possibles
+  // --- Les améliorations du camp ---
+  // prix = prix de la 1re fois ; effet = ce qu'on gagne à chaque fois ; max = nombre d'achats ; jours = durée du chantier
   hausseDesPrix: 1.35,         // chaque achat rend le suivant 1.35 fois plus cher
   ameliorations: {
-    mine:       { prix: 2000, effet: 35, max: 10 },  // $ de plus par mineur et par jour
-    maisons:    { prix: 1500, effet: 6,  max: 4 },   // maisons de plus
-    refectoire: { prix: 1200, effet: 2,  max: 10 },  // moral de plus chaque soir si tout le monde mange
-    village:    { prix: 800,  effet: 4,  max: 5 },   // chambres nettoyées de plus par jour
-    depot:      { prix: 600,  effet: 75, max: 6 },   // place pour des repas
-    eau:        { prix: 500,  effet: 75, max: 6 },   // place pour des rations d'eau
+    maisons:    { prix: 1500, effet: 6,  max: 4,  jours: 3 },  // maisons de plus
+    refectoire: { prix: 1200, effet: 2,  max: 10, jours: 3 },  // moral de plus chaque soir si tout le monde mange
+    village:    { prix: 800,  effet: 4,  max: 5,  jours: 2 },  // chambres nettoyées de plus par jour
+    depot:      { prix: 600,  effet: 75, max: 6,  jours: 2 },  // place pour des repas
+    eau:        { prix: 500,  effet: 75, max: 6,  jours: 2 },  // place pour des rations d'eau
   },
 
   // --- Les événements ---
@@ -244,6 +301,7 @@ const REGLAGES = {
   .ok { background: var(--couleur); color: #fff; }
   #bCarte { background: var(--or); color: var(--encre); }
   input { font: inherit; width: 62px; padding: 7px 2px; text-align: center; border: 2px solid var(--nuit); border-radius: 0; background: #fff; color: inherit; }
+  select { font: inherit; padding: 7px 4px; border: 2px solid var(--nuit); border-radius: 0; background: #fff; color: inherit; max-width: 100%; }
 
   #legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; font-size: 13px; }
   #legende span { display: flex; align-items: center; gap: 6px; }
@@ -323,6 +381,18 @@ const REGLAGES = {
   .oui { color: var(--bon); font-weight: 700; }
   .stock { margin: 10px 0 14px; }
   .stock .titreStock { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+  /* La mine : profondeurs et chantier */
+  .chantier { background: #ffe9a8; box-shadow: 0 0 0 2px #c77700; padding: 8px 12px; margin: 12px 2px 0; }
+  .chantier .cases { margin: 6px 0; }
+  .etage { padding: 8px 12px; color: #fff; background: #a5482a; border-bottom: 3px solid var(--nuit); }
+  .etage.n1 { background: #7b3018; } .etage.n2 { background: #4a1d10; }
+  .etage.ferme { background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, .22) 0 6px, transparent 6px 12px); }
+  .etage .detail { color: #ffe3c4; }
+  .etage .ok { margin-top: 6px; }
+  .zoneEquipes .offre { flex-wrap: wrap; }
+  .zoneEquipes .offre div { flex: 1 1 100%; }
+  .etage .jauge { margin: 6px 0; }
+  .etage .jauge div { background: var(--or); }
   .barreStock { display: flex; height: 18px; background: #fff; border: 2px solid var(--nuit); margin: 4px 0; }
   .barreStock .la { background: var(--j1); }
   .barreStock .route2 { background: repeating-linear-gradient(45deg, #9bd0ee 0 4px, #fff 4px 8px); }
@@ -365,7 +435,7 @@ const REGLAGES = {
   <div id="region">
     <div>
       <section id="carteRegion" aria-label="Carte des mines"><canvas id="australie" width="300" height="280" aria-hidden="true"></canvas></section>
-      <div id="legendeRegion"><span><i style="background:var(--j1)"></i>vous gérez</span><span><i style="background:var(--bon)"></i>pilote automatique</span><span><i style="background:var(--or)"></i>shutdown annoncé</span><span><i style="background:var(--mauvais)"></i>problème</span><span><i style="background:var(--j2)"></i>vous pouvez l'acheter</span><span><i style="background:#6d625c"></i>trop chère</span></div>
+      <div id="legendeRegion"><span><i style="background:var(--j1)"></i>vous gérez</span><span><i style="background:var(--bon)"></i>pilote automatique</span><span><i style="background:var(--or)"></i>shutdown annoncé</span><span><i style="background:var(--mauvais)"></i>problème</span><span><i style="background:var(--j2)"></i>vous pouvez l'acheter</span><span><i style="background:#6d625c"></i>pas encore possible</span></div>
     </div>
     <section id="panneauRegion" class="carte" aria-live="polite"></section>
   </div>
@@ -462,12 +532,28 @@ const REGLAGES = {
             <button class="ok" id="bEmbauche"></button></div>
           <p class="detail" id="infoEmbauche"></p>
         </div>
+        <div class="action">
+          <h3>Transférer des mineurs</h3>
+          <p class="detail" id="pasDeTransfert">Possible dès que vous avez 2 mines.</p>
+          <div id="zoneTransfert">
+            <div class="ligne"><label for="qVers">Vers</label><select id="qVers"></select></div>
+            <div class="ligne"><label for="qTransfert">Mineurs</label>
+              <button class="pas" data-pas="-1" data-pour="qTransfert" aria-label="1 mineur de moins">−1</button>
+              <input id="qTransfert" type="number" min="0" value="5">
+              <button class="pas" data-pas="1" data-pour="qTransfert" aria-label="1 mineur de plus">+1</button></div>
+            <div id="infoTransfert"></div>
+            <div class="ligne"><button class="ok" id="bTransfert"></button></div>
+          </div>
+        </div>
       </section>
 
       <section class="carte panneau" id="panneau-mine" role="tabpanel" style="--couleur: var(--terre)">
         <h2>Mine</h2>
         <p id="infoMine"></p>
-        <div class="action"><h3>Améliorer</h3><div data-ameliorer="mine"></div></div>
+        <div class="zoneChantier"></div>
+        <div class="action"><h3>Profondeur</h3><div id="zoneProfondeur"></div></div>
+        <div class="action"><h3>Équipements de la mine</h3><div class="zoneMachines"></div></div>
+        <div class="action"><h3>Ingénieurs et géologues</h3><div class="zoneEquipes"></div></div>
         <div class="action"><h3>Pilotage automatique</h3><div id="piloteMine"></div></div>
       </section>
 
@@ -475,15 +561,16 @@ const REGLAGES = {
         <h2>Foyer</h2>
         <p class="detail">Ici, on remonte le moral des mineurs.</p>
         <div class="action"><h3>Activités : un coup de boost</h3><div id="activites"></div></div>
-        <div class="action"><h3>Équipements : un effet qui dure</h3><div class="equipements"></div></div>
+        <div class="action"><h3>Confort : un effet qui dure</h3><div class="equipements"></div></div>
       </section>
 
       <section class="carte panneau" id="panneau-ameliorations" role="tabpanel" aria-labelledby="onglet-ameliorations" style="--couleur: var(--terre)">
         <h2>Améliorations</h2>
-        <p class="detail">Les frais du camp montent à chaque niveau : améliorez le camp pour suivre.</p>
-        <div class="action"><h3>Gagner plus</h3><div data-ameliorer="mine maisons"></div></div>
-        <div class="action"><h3>Vivre mieux</h3><div data-ameliorer="refectoire village"></div><div class="equipements"></div></div>
-        <div class="action"><h3>Stocker plus</h3><div data-ameliorer="depot eau"></div></div>
+        <p class="detail">Un seul chantier à la fois dans chaque mine : choisissez bien !</p>
+        <div class="zoneChantier"></div>
+        <div class="action"><h3>La mine</h3><div class="zoneMachines"></div><div class="zoneEquipes"></div></div>
+        <div class="action"><h3>Le village</h3><div data-ameliorer="maisons refectoire village"></div><div class="equipements"></div></div>
+        <div class="action"><h3>Les stocks</h3><div data-ameliorer="depot eau"></div></div>
       </section>
 
       <section class="carte panneau" id="panneau-bilan" role="tabpanel" aria-labelledby="onglet-bilan">
@@ -514,18 +601,24 @@ const signe = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)).
 const borner = (n, min, max) => Math.max(min, Math.min(max, n));
 const auHasard = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+const arrondir = n => Math.round(n / 50) * 50;
+const pourcent = n => Math.round(n * 100) + " %";
+// Le numéro du jour comme il est écrit en haut de l'écran (de 1 à 14)
+const leJour = j => "jour " + ((j - 1) % R.joursParNiveau + 1);
 function noter(texte) {
   const nom = Object.keys(societe.mines).length > 1 && jeu ? jeu.nom + ", " : "";
   societe.journal.unshift("Jour " + societe.jour + " : " + nom + texte);
   societe.journal.length = Math.min(societe.journal.length, 300);
 }
+// Une nouvelle du matin : dans le journal, et sous la carte de la mine
+function annoncer(texte) { noter(texte); jeu.matin.push(texte); }
 
 /* ---------- Début de partie ---------- */
 function nouvellePartie() {
   societe = {
     jour: 1, niveau: 1, argent: R.argentDepart, fin: null, journal: [],
     mines: {},          // les mines possédées, rangées par numéro
-    perdues: {},        // les mines qu'on a perdues
+    perdues: {},        // les mines qu'on a perdues, avec ce qui était déjà construit
     messages: [],       // les nouvelles à montrer dans une fenêtre
     gainPilotes: 0      // ce que les pilotes automatiques ont rapporté hier soir
   };
@@ -534,19 +627,40 @@ function nouvellePartie() {
   mineChoisie = 0;
   noter("la mine ouvre avec " + pluriel(jeu.mineurs, "mineur") + ".");
 }
+/* Ce qu'une mine a déjà le jour où on l'achète :
+   - une mine perdue garde tout ce qui était construit ;
+   - une nouvelle mine reçoit la moitié des niveaux de votre meilleure mine. */
+function heritage(numero) {
+  if (societe.perdues[numero]) return societe.perdues[numero];
+  const moitie = nom => Math.ceil(Math.max(0, ...mesMines().map(m => m.ameliorations[nom] || 0)) * R.heritage);
+  const ameliorations = {};
+  ["ingenieurs", "geologues", ...Object.keys(R.ameliorations)].forEach(nom => ameliorations[nom] = moitie(nom));
+  // Elle commence à la surface : seulement les équipements de surface
+  ameliorations.machines = Math.min(moitie("machines"), R.machines.filter(m => m.profondeur === 1).length);
+  const confort = mesMines().map(m => m.equipements).sort((a, b) => b.length - a.length)[0] || [];
+  return { ameliorations, profondeur: 1, recherche: 0, equipements: confort.slice(0, Math.ceil(confort.length * R.heritage)) };
+}
 function creerMine(numero) {
+  const modele = R.mines[numero], debut = heritage(numero);
   const mine = {
-    numero, nom: R.mines[numero].nom, ameliorations: {}, moral: R.moralDepart, mineurs: R.mineursDepart,
-    nourriture: R.joursNourritureDepart * R.mineursDepart,
-    eau: R.joursEauDepart * R.mineursDepart,
+    numero, nom: modele.nom, moral: R.moralDepart, mineurs: modele.mineurs,
+    ameliorations: { ...debut.ameliorations },     // les niveaux : machines, ingenieurs, geologues, maisons...
+    profondeur: debut.profondeur,                  // 1 surface, 2 souterrain, 3 grand fond
+    recherche: debut.recherche,                    // points trouvés par les géologues
+    experience: { ingenieurs: 0, geologues: 0 },   // jours de travail depuis le dernier niveau
+    chantier: null,                                // { nom, titre, reste, total }
+    nourriture: R.joursNourritureDepart * modele.mineurs,
+    eau: Math.ceil(R.joursEauDepart * modele.mineurs * (modele.defi.soif || 1)),
     sales: R.chambresSalesDepart, cassees: 0,
     camions: [],            // les commandes en route
-    recrues: 0,             // mineurs qui arrivent demain
+    recrues: 0,             // mineurs embauchés qui arrivent demain
+    arrivants: 0,           // mineurs d'une autre mine qui arrivent demain
+    matin: [],              // les nouvelles de ce matin
     menageFait: 0,          // chambres nettoyées aujourd'hui
     malades: 0, soif: 1,    // effets d'événement, pour 1 jour
     bilanMoral: "",         // l'explication du moral de la veille
     activites: {},          // pour chaque activité, le dernier jour où on l'a faite
-    equipements: [],        // les équipements achetés
+    equipements: [...debut.equipements],   // le confort du foyer
     evenement: null, dernierEvenement: "",
     prochainEvenement: societe.jour + auHasard(R.joursEntreEvenementsMin, R.joursEntreEvenementsMax),
     maireVu: {},
@@ -571,12 +685,19 @@ function dans(mine, action) {
 
 /* ---------- Acheter une mine ---------- */
 const prixMine = numero => Math.round(R.mines[numero].prix * (societe.perdues[numero] ? R.rabaisReouverture : 1));
+// Avant d'acheter une autre mine, il faut avoir assez creusé dans celles qu'on a
+const achatBloque = numero => {
+  if (societe.perdues[numero]) return "";
+  const pasFinie = mesMines().find(m => m.profondeur < R.profondeurPourAcheter);
+  return pasFinie ? `Ouvrez d'abord le ${R.profondeurs[R.profondeurPourAcheter - 1].nom.toLowerCase()} à ${pasFinie.nom}` : "";
+};
 function acheterMine(numero) {
   const prix = prixMine(numero);
-  if (societe.fin || societe.mines[numero] || prix >= societe.argent) return false;
+  if (societe.fin || societe.mines[numero] || achatBloque(numero) || prix >= societe.argent) return false;
   societe.argent -= prix;
+  const mine = creerMine(numero);
   delete societe.perdues[numero];
-  dans(creerMine(numero), () => noter("achat de la mine pour " + dollars(prix) + "."));
+  dans(mine, () => noter("achat de la mine pour " + dollars(prix) + "."));
   if (mesMines().length === R.mines.length) societe.messages.push(["Tout le Western Australia est à vous !", `Vous possédez les ${R.mines.length} mines. Bravo ! Vous pouvez continuer pour améliorer votre score.`]);
   return true;
 }
@@ -585,9 +706,21 @@ function acheterMine(numero) {
 // Niveau d'une amélioration (0 = pas encore achetée), et ce qu'elle apporte en tout
 const niveauDe = nom => jeu.ameliorations[nom] || 0;
 const apport = nom => niveauDe(nom) * R.ameliorations[nom].effet;
-const prixAmelioration = nom => Math.round(R.ameliorations[nom].prix * R.hausseDesPrix ** niveauDe(nom) / 50) * 50;
-const gainParMineur = () => R.mines[jeu.numero].gain + apport("mine");
-const nombreChambres = () => R.nombreChambres + apport("maisons") + jeu.cabines;
+const prixAmelioration = nom => arrondir(R.ameliorations[nom].prix * R.hausseDesPrix ** niveauDe(nom));
+// Le défi de la mine : chaque mine change quelques règles (voir les réglages)
+const defi = () => R.mines[jeu.numero].defi;
+const prixEau = () => R.prixEau * (defi().eau || 1);
+const prixEmbauche = () => R.prixEmbauche * (defi().embauche || 1);
+const delaiLivraison = () => R.delaiLivraison + (defi().livraison || 0);
+const salissure = () => Math.min(1, R.salissureParMineur * (defi().salissure || 1));
+const soifNormale = () => defi().soif || 1;
+// Ce que rapporte un mineur : minerai + équipements, multipliés par la profondeur et les géologues
+const richesse = () => R.mines[jeu.numero].gain / R.mines[0].gain;
+const multiplicateur = () => R.profondeurs[jeu.profondeur - 1].production * (1 + niveauDe("geologues") * R.equipes.geologues.gain / 100);
+const gainParMineur = () => Math.round(multiplicateur() * (R.mines[jeu.numero].gain
+  + R.machines.slice(0, niveauDe("machines")).reduce((total, m) => total + m.gain * richesse(), 0)));
+const rendementPilote = () => R.pilote.rendement + niveauDe("ingenieurs") * R.equipes.ingenieurs.pilote / 100;
+const nombreChambres = () => R.mines[jeu.numero].chambres + apport("maisons") + jeu.cabines;
 const menageMax = () => R.menageMaxParJour + apport("village");
 const placeRepas = () => R.stockMaximum + apport("depot");
 const placeEau = () => R.stockMaximum + apport("eau");
@@ -596,14 +729,15 @@ const piloteActif = () => jeu.pilote && !enShutdown();   // pendant un shutdown,
 const habitants = () => jeu.mineurs + jeu.renforts;      // tous ceux qui mangent, boivent et dorment ici
 // Ce qui devient plus dur à chaque niveau
 const fraisDuCamp = () => Math.round(R.mines[jeu.numero].frais * (1 + R.hausseDesFrais * (jeu.niveau - 1)) / 50) * 50;
-const fatigue = () => Math.round(Math.min(R.fatigueMaximum, R.fatigueParJour + R.hausseFatigue * (jeu.niveau - 1)));
+const salaires = () => ["ingenieurs", "geologues"].reduce((total, nom) => total + (niveauDe(nom) ? salaireEquipe(nom, niveauDe(nom)) : 0), 0);
+const fatigue = () => Math.max(0, Math.round(Math.min(R.fatigueMaximum, R.fatigueParJour + R.hausseFatigue * (jeu.niveau - 1)) + (defi().fatigue || 0)));
 const jourDuNiveau = () => (societe.jour - 1) % R.joursParNiveau + 1;
 
 const chambresUtilisables = () => nombreChambres() - jeu.cassees;
-const placesLibres = () => Math.max(0, chambresUtilisables() - habitants() - jeu.recrues);
+const placesLibres = () => Math.max(0, chambresUtilisables() - habitants() - jeu.recrues - jeu.arrivants);
 const menagePossible = () => Math.max(0, Math.min(jeu.sales, menageMax() - jeu.menageFait));
 const embauchePossible = () => Math.min(placesLibres(), R.embauchesMaxParJour - jeu.recrues);
-const prixCommande = (repas, eau) => repas + eau === 0 ? 0 : repas * R.prixRepas + eau * R.prixEau + R.fraisCamion;
+const prixCommande = (repas, eau) => repas + eau === 0 ? 0 : repas * R.prixRepas + eau * prixEau() + R.fraisCamion;
 // On garde toujours au moins 1 $ : à 0 $, la partie est perdue.
 const peutPayer = prix => prix < societe.argent;
 
@@ -612,7 +746,7 @@ function commander(repas, eau) {
   const prix = prixCommande(repas, eau);
   if (jeu.fin || prix === 0 || !peutPayer(prix)) return false;
   jeu.argent -= prix;
-  const prevue = jeu.jour + R.delaiLivraison;
+  const prevue = jeu.jour + delaiLivraison();
   // "prevue" ne change jamais ; "arrivee" recule si la route est inondée. La différence = le retard.
   jeu.camions.push({ repas, eau, depart: jeu.jour, prevue, arrivee: prevue });
   noter("commande de " + repas + " repas et " + pluriel(eau, "ration") + " d'eau (" + dollars(prix) + ").");
@@ -627,8 +761,8 @@ function nettoyer(n) {
   return true;
 }
 function embaucher(n) {
-  if (jeu.fin || n < 1 || n > embauchePossible() || !peutPayer(n * R.prixEmbauche)) return false;
-  jeu.argent -= n * R.prixEmbauche; jeu.recrues += n;
+  if (jeu.fin || n < 1 || n > embauchePossible() || !peutPayer(n * prixEmbauche())) return false;
+  jeu.argent -= n * prixEmbauche(); jeu.recrues += n;
   noter(pluriel(n, "mineur") + " en route, arrivée demain matin.");
   return true;
 }
@@ -639,18 +773,99 @@ function reparer() {
   return true;
 }
 
-/* ---------- Améliorer un bâtiment ---------- */
-function ameliorer(nom) {
-  const prix = prixAmelioration(nom);
-  if (jeu.fin || niveauDe(nom) >= R.ameliorations[nom].max || !peutPayer(prix)) return false;
+/* ---------- Transférer des mineurs ----------
+   Ils partent tout de suite et arrivent demain matin : ils perdent une journée de travail. */
+const transfertPossible = vers => Math.max(0, Math.min(jeu.mineurs - R.transfert.minimum, dans(vers, placesLibres)));
+function transferer(n, vers) {
+  const prix = n * R.transfert.prix;
+  if (jeu.fin || !vers || vers === jeu || n < 1 || n > transfertPossible(vers) || !peutPayer(prix)) return false;
   jeu.argent -= prix;
-  jeu.ameliorations[nom] = niveauDe(nom) + 1;
-  noter(AMELIORATIONS[nom].nom + " : amélioration " + niveauDe(nom) + " terminée (" + AMELIORATIONS[nom].effet(R.ameliorations[nom].effet) + ").");
+  jeu.mineurs -= n; vers.arrivants += n;
+  jeu.malades = Math.min(jeu.malades, jeu.mineurs);
+  noter(pluriel(n, "mineur") + " en route vers " + vers.nom + " (" + dollars(prix) + ").");
   return true;
 }
-// Les textes des améliorations (les prix et les effets sont dans les réglages, tout en haut)
+// Ce que n mineurs rapportent par jour dans la mine ouverte
+const productionDe = n => enShutdown() ? n * gainParMineur() * R.shutdown.production : n * gainParMineur() * (piloteActif() ? rendementPilote() : 1);
+
+/* ---------- Les chantiers : un seul à la fois dans chaque mine ---------- */
+const dureeChantier = jours => Math.max(1, jours - niveauDe("ingenieurs") * R.equipes.ingenieurs.chantier);
+function lancerChantier(nom, titre, prix, jours) {
+  if (jeu.fin || jeu.chantier || !peutPayer(prix)) return false;
+  jeu.argent -= prix;
+  jeu.chantier = { nom, titre, reste: dureeChantier(jours), total: dureeChantier(jours) };
+  noter("chantier lancé : " + titre + " (" + dollars(prix) + ", " + pluriel(jeu.chantier.total, "jour") + ").");
+  return true;
+}
+function avancerChantier() {   // chaque matin
+  const c = jeu.chantier;
+  if (!c) return;
+  c.reste--;
+  if (c.reste > 0) return;
+  jeu.chantier = null;
+  annoncer("Chantier terminé : " + c.titre + ".");
+  if (c.nom !== "profondeur") { jeu.ameliorations[c.nom] = niveauDe(c.nom) + 1; return; }
+  jeu.profondeur++; jeu.recherche = 0;
+  const p = R.profondeurs[jeu.profondeur - 1];
+  societe.messages.push([p.nom + " ouvert : " + jeu.nom, `Le minerai est plus riche ici : chaque mineur rapporte maintenant <b>${dollars(gainParMineur())}</b> par jour. De nouveaux équipements sont disponibles.`
+    + (jeu.profondeur === R.profondeurPourAcheter ? `<br><br>Cette mine ne vous empêche plus d'en acheter une autre.` : "")]);
+}
+// Le camp : maisons, réfectoire, dépôt...
+function ameliorer(nom) {
+  if (niveauDe(nom) >= R.ameliorations[nom].max) return false;
+  return lancerChantier(nom, AMELIORATIONS[nom].nom, prixAmelioration(nom), R.ameliorations[nom].jours);
+}
+// Les équipements de la mine, dans l'ordre
+const prixMachine = m => arrondir(m.prix * richesse());
+function installerMachine() {
+  const m = R.machines[niveauDe("machines")];
+  return !!m && m.profondeur <= jeu.profondeur && lancerChantier("machines", m.nom, prixMachine(m), m.jours);
+}
+// Ouvrir la profondeur suivante : les géologues trouvent le filon, puis les ingénieurs creusent
+const etageSuivant = () => R.profondeurs[jeu.profondeur];
+const filonTrouve = () => !!etageSuivant() && jeu.recherche >= etageSuivant().recherche;
+const prixProfondeur = () => arrondir(etageSuivant().prix * richesse());
+function ouvrirProfondeur() {
+  const p = etageSuivant();
+  return filonTrouve() && niveauDe("ingenieurs") >= p.ingenieurs && lancerChantier("profondeur", "Ouvrir le " + p.nom.toLowerCase(), prixProfondeur(), p.jours);
+}
+// Y a-t-il un chantier utile à lancer dans la mine, avec l'argent qu'on a ?
+function chantierPossible() {
+  if (jeu.chantier) return false;
+  const m = R.machines[niveauDe("machines")];
+  return (!!m && m.profondeur <= jeu.profondeur && peutPayer(prixMachine(m)))
+    || (filonTrouve() && niveauDe("ingenieurs") >= etageSuivant().ingenieurs && peutPayer(prixProfondeur()));
+}
+
+/* ---------- Les ingénieurs et les géologues ---------- */
+const NIVEAUX_EQUIPE = ["pas encore", "junior", "confirmé", "expert"];
+const prixEquipe = nom => arrondir(R.equipes[nom].prix[niveauDe(nom)] * richesse());
+const salaireEquipe = (nom, niveau) => arrondir(R.equipes[nom].salaire[niveau - 1] * richesse());
+const experienceManquante = nom => niveauDe(nom) ? Math.max(0, R.joursExperience - jeu.experience[nom]) : 0;
+function engager(nom) {
+  if (jeu.fin || niveauDe(nom) >= R.equipes[nom].prix.length || experienceManquante(nom) || !peutPayer(prixEquipe(nom))) return false;
+  jeu.argent -= prixEquipe(nom);
+  jeu.ameliorations[nom] = niveauDe(nom) + 1;
+  jeu.experience[nom] = 0;
+  noter(EQUIPES[nom].nom + " : niveau " + NIVEAUX_EQUIPE[niveauDe(nom)] + ".");
+  return true;
+}
+function avancerEquipes() {   // chaque matin
+  ["ingenieurs", "geologues"].forEach(nom => { if (niveauDe(nom)) jeu.experience[nom]++; });
+  if (!etageSuivant() || filonTrouve() || !niveauDe("geologues")) return;
+  jeu.recherche += niveauDe("geologues");
+  if (!filonTrouve()) return;
+  const p = etageSuivant();
+  noter("les géologues ont trouvé un filon (" + p.nom.toLowerCase() + ").");
+  societe.messages.push(["Filon trouvé : " + jeu.nom, `Vos géologues ont trouvé du minerai plus riche au niveau <b>${p.nom.toLowerCase()}</b> !
+    <ul><li>Prix pour l'ouvrir : <b>${dollars(prixProfondeur())}</b></li><li>Il faut des ingénieurs, niveau <b>${NIVEAUX_EQUIPE[p.ingenieurs]}</b> au moins</li><li>Production multipliée par <b>${p.production.toLocaleString("fr-FR")}</b> au lieu de ${R.profondeurs[jeu.profondeur - 1].production.toLocaleString("fr-FR")}</li></ul>`]);
+}
+// Les textes (les prix et les effets sont dans les réglages, tout en haut)
+const EQUIPES = {
+  ingenieurs: { nom: "Ingénieurs", effet: n => `Chantiers : −${pluriel(n * R.equipes.ingenieurs.chantier, "jour")}. Shutdowns : −${n * R.equipes.ingenieurs.shutdown} %. Pilote automatique : ${pourcent(R.pilote.rendement + n * R.equipes.ingenieurs.pilote / 100)}.` },
+  geologues:  { nom: "Géologues",  effet: n => `Recherche : ${pluriel(n, "point")} par jour. Production : +${n * R.equipes.geologues.gain} %.` }
+};
 const AMELIORATIONS = {
-  mine:       { nom: "Mine : meilleures machines", effet: n => `+${n} $ par mineur et par jour` },
   maisons:    { nom: "Construire des maisons",     effet: n => `+${n} chambres` },
   refectoire: { nom: "Réfectoire : bons repas",    effet: n => `+${n} de moral chaque soir` },
   village:    { nom: "Village : équipe de ménage", effet: n => `+${n} chambres nettoyées par jour` },
@@ -682,11 +897,11 @@ function acheterEquipement(i) {
    Le chef de mine achète chaque jour ce qui est mangé et bu, fait le ménage et répare.
    Les stocks du dépôt ne bougent donc pas, mais la mine produit un peu moins. */
 function calculerPilote() {
-  const gains = Math.round(jeu.mineurs * gainParMineur() * R.pilote.rendement);
-  const courses = jeu.mineurs * (R.prixRepas + R.prixEau);
+  const gains = Math.round(jeu.mineurs * gainParMineur() * rendementPilote());
+  const courses = Math.round(jeu.mineurs * (R.prixRepas + prixEau() * soifNormale()));
   const sales = jeu.sales + chambresSaliesCetteNuit();
   const menage = Math.max(0, sales - R.salesToleres) * R.prixMenage + jeu.cassees * R.prixReparation;
-  return { gains, courses, menage, sales: Math.min(sales, R.salesToleres), net: gains - courses - menage - fraisDuCamp() };
+  return { gains, courses, menage, sales: Math.min(sales, R.salesToleres), net: gains - courses - menage - fraisDuCamp() - salaires() };
 }
 const piloteBloque = () => enShutdown() ? "Pas pendant un shutdown"
   : jeu.moral < R.pilote.moralMinimum ? "Il faut " + R.pilote.moralMinimum + " de moral"
@@ -703,11 +918,12 @@ function basculerPilote() {
 }
 
 /* ---------- Les shutdowns ---------- */
-// Plus la mine rapporte, plus son shutdown coûte cher
-const coutShutdown = pourcent => Math.round(jeu.mineurs * gainParMineur() * pourcent / 100 / 50) * 50;
+// Plus la mine rapporte, plus son shutdown coûte cher. De bons ingénieurs font baisser la note.
+const coutShutdown = part => arrondir(jeu.mineurs * gainParMineur() * part / 100 * (defi().shutdown || 1)
+  * (1 - niveauDe("ingenieurs") * R.equipes.ingenieurs.shutdown / 100));
 // Ce qu'il faut garder de côté, dans le pire des cas
-const pireShutdown = () => R.shutdown.duree * (coutShutdown(R.shutdown.coutMax) + fraisDuCamp()
-  + (jeu.mineurs + R.shutdown.renfortsMax) * (R.prixRepas + R.prixEau)) + R.shutdown.renfortsMax * R.shutdown.prixCabine;
+const pireShutdown = () => R.shutdown.duree * (coutShutdown(R.shutdown.coutMax) + fraisDuCamp() + salaires()
+  + (jeu.mineurs + R.shutdown.renfortsMax) * (R.prixRepas + prixEau() * soifNormale())) + R.shutdown.renfortsMax * R.shutdown.prixCabine;
 function louerCabines(n) {
   const prix = n * R.shutdown.prixCabine;
   if (jeu.fin || !jeu.shutdown || n < 1 || !peutPayer(prix)) return false;
@@ -716,7 +932,7 @@ function louerCabines(n) {
   return true;
 }
 // Cabines qu'il manque pour loger tout le monde pendant le shutdown
-const cabinesManquantes = () => jeu.shutdown ? Math.max(0, jeu.mineurs + jeu.recrues + jeu.shutdown.renforts - chambresUtilisables()) : 0;
+const cabinesManquantes = () => jeu.shutdown ? Math.max(0, jeu.mineurs + jeu.recrues + jeu.arrivants + jeu.shutdown.renforts - chambresUtilisables()) : 0;
 function avancerShutdown() {   // chaque matin
   const S = R.shutdown, s = jeu.shutdown;
   if (!s) {
@@ -752,12 +968,12 @@ function avancerShutdown() {   // chaque matin
    occupées devient sale. Une chambre vide ne se salit pas, et une chambre déjà sale le reste. */
 function chambresSaliesCetteNuit() {
   const occupees = Math.min(habitants(), chambresUtilisables());
-  return borner(occupees - jeu.sales, 0, Math.round(occupees * R.salissureParMineur));
+  return borner(occupees - jeu.sales, 0, Math.round(occupees * salissure()));
 }
 
 /* ---------- Ce qui va se passer ce soir ---------- */
 function calculerSoir() {
-  const besoinRepas = habitants(), besoinEau = Math.ceil(habitants() * jeu.soif);
+  const besoinRepas = habitants(), besoinEau = Math.ceil(habitants() * jeu.soif * soifNormale());
   const manqueRepas = Math.max(0, besoinRepas - jeu.nourriture);
   const manqueEau = Math.max(0, besoinEau - jeu.eau);
   const sansChambre = Math.max(0, habitants() - chambresUtilisables());
@@ -780,7 +996,7 @@ function calculerSoir() {
   jeu.equipements.forEach(i => cause(R.equipements[i].moralParSoir, R.equipements[i].nom.toLowerCase()));
   const moral = causes.reduce((total, c) => total + c.points, 0);
 
-  return { besoinRepas, besoinEau, manqueRepas, manqueEau, sansChambre, gains, travaux, net: gains - travaux - fraisDuCamp(), moral, causes, bienNourris, chambresPropres };
+  return { besoinRepas, besoinEau, manqueRepas, manqueEau, sansChambre, gains, travaux, net: gains - travaux - fraisDuCamp() - salaires(), moral, causes, bienNourris, chambresPropres };
 }
 // Ce que la mine va gagner ou perdre ce soir, avec ou sans pilote
 const netDuSoir = () => piloteActif() ? calculerPilote().net : calculerSoir().net;
@@ -814,7 +1030,9 @@ const EVENEMENTS = [
 ];
 function declencherEvenement() {
   const choix = EVENEMENTS.filter(e => e.nom !== jeu.dernierEvenement);  // jamais 2 fois de suite le même
-  const e = choix[auHasard(0, choix.length - 1)];
+  // Dans certaines mines, un événement revient plus souvent (c'est leur défi)
+  const special = choix.find(e => e.nom === defi().evenement);
+  const e = special && Math.random() < 0.4 ? special : choix[auHasard(0, choix.length - 1)];
   jeu.evenement = { nom: e.nom, bon: !!e.bon, texte: e.effet(), vu: false };
   jeu.dernierEvenement = e.nom;
   jeu.prochainEvenement = jeu.jour + auHasard(R.joursEntreEvenementsMin, R.joursEntreEvenementsMax);
@@ -850,8 +1068,11 @@ function soirDeLaMine() {
   if (salies) noter(salies + (salies > 1 ? " chambres se sont salies" : " chambre s'est salie") + " pendant la nuit.");
 }
 function matinDeLaMine() {
-  jeu.menageFait = 0; jeu.malades = 0; jeu.soif = 1; jeu.evenement = null;
-  if (jeu.recrues) { jeu.mineurs += jeu.recrues; noter(pluriel(jeu.recrues, "nouveau mineur").replace("nouveau mineurs", "nouveaux mineurs") + " au camp."); jeu.recrues = 0; }
+  jeu.menageFait = 0; jeu.malades = 0; jeu.soif = 1; jeu.evenement = null; jeu.matin = [];
+  if (jeu.recrues) { jeu.mineurs += jeu.recrues; annoncer(jeu.recrues > 1 ? jeu.recrues + " nouveaux mineurs au camp." : "1 nouveau mineur au camp."); jeu.recrues = 0; }
+  if (jeu.arrivants) { jeu.mineurs += jeu.arrivants; annoncer(pluriel(jeu.arrivants, "mineur") + " d'une autre mine au camp."); jeu.arrivants = 0; }
+  avancerChantier();
+  avancerEquipes();
   avancerShutdown();
   // Pas d'événement avec le pilote automatique ni pendant un shutdown : on le repousse
   if (piloteActif() || enShutdown()) jeu.prochainEvenement = Math.max(jeu.prochainEvenement, jeu.jour + R.joursEntreEvenementsMin);
@@ -860,7 +1081,7 @@ function matinDeLaMine() {
     const perdu = Math.max(0, jeu.nourriture + c.repas - placeRepas()) + Math.max(0, jeu.eau + c.eau - placeEau());
     jeu.nourriture = Math.min(placeRepas(), jeu.nourriture + c.repas);
     jeu.eau = Math.min(placeEau(), jeu.eau + c.eau);
-    noter("camion arrivé : " + c.repas + " repas et " + pluriel(c.eau, "ration") + " d'eau." + (perdu ? " Dépôt plein : " + perdu + " unités perdues !" : ""));
+    annoncer("Camion arrivé : " + c.repas + " repas et " + pluriel(c.eau, "ration") + " d'eau." + (perdu ? " Dépôt plein : " + perdu + " unités perdues !" : ""));
   }
   jeu.camions = jeu.camions.filter(c => c.arrivee > jeu.jour);
 }
@@ -871,9 +1092,10 @@ function verifierDefaite() {
     const raison = mine.moral <= 0 ? "Le moral est tombé à 0 : les mineurs ont quitté la mine." : "Il n'y a plus aucun mineur.";
     dans(mine, () => noter("mine perdue. " + raison));
     delete societe.mines[mine.numero];
-    societe.perdues[mine.numero] = true;
+    // On garde ce qui est construit, pour le jour où on la rachète
+    societe.perdues[mine.numero] = { ameliorations: mine.ameliorations, profondeur: mine.profondeur, recherche: mine.recherche, equipements: mine.equipements };
     if (!mesMines().length) { societe.fin = { raison: mine.nom + " : " + raison }; return true; }
-    societe.messages.push(["Mine perdue : " + mine.nom, raison + ` Vous pouvez la racheter pour ${dollars(prixMine(mine.numero))}.`]);
+    societe.messages.push(["Mine perdue : " + mine.nom, raison + ` Vous pouvez la racheter pour ${dollars(prixMine(mine.numero))} : ses équipements restent sur place.`]);
     if (jeu === mine) { jeu = mesMines()[0]; mineChoisie = mine.numero; vue = "region"; }
   }
   if (societe.argent <= 0) societe.fin = { raison: "Il n'y a plus d'argent : la société ferme." };
@@ -919,8 +1141,8 @@ function dessinerCamion(c) {
   for (let i = 0; i < total; i++) {
     cases += `<i class="${i < faits ? "fait" : ""} ${i >= total - retard ? "tard" : ""}"></i>`;
   }
-  const quand = (reste === 1 ? "Arrive demain matin" : "Arrive dans " + reste + " jours") + ", jour " + c.arrivee
-    + (retard ? " au lieu du jour " + c.prevue : "") + ".";
+  const quand = (reste === 1 ? "Arrive demain matin" : "Arrive dans " + reste + " jours") + ", " + leJour(c.arrivee)
+    + (retard ? " au lieu du " + leJour(c.prevue) : "") + ".";
   return `<div class="camion ${retard ? "enRetard" : ""}">
     <div class="titreCamion"><b>${c.repas} repas, ${pluriel(c.eau, "ration")} d'eau</b>${retard ? `<span class="badge">Retard : +${pluriel(retard, "jour")}</span>` : ""}</div>
     <div class="route" role="progressbar" aria-label="Trajet du camion" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${faits}">
@@ -955,19 +1177,19 @@ function blocPilote() {
   const p = calculerPilote(), bloque = piloteBloque();
   return `<p>${jeu.pilote ? "Le chef de mine s'occupe de tout." : "Un chef de mine peut s'occuper de tout à votre place."} Résultat : environ <b class="${p.net > 0 ? "oui" : "alerte"}">${signe(p.net)} $ par jour</b>.</p>`
     + (p.net <= 0 ? `<p class="alerte">Elle perd de l'argent en automatique : améliorez la mine ou embauchez d'abord.</p>` : "")
-    + `<p class="detail">Il produit ${Math.round(R.pilote.rendement * 100)} % de la normale, sans événements. Mais tous les ${R.shutdown.joursMin} à ${R.shutdown.joursMax} jours, un shutdown arrête la mine : gardez jusqu'à <b>${dollars(pireShutdown())}</b> de côté.</p>`
+    + `<p class="detail">Il produit ${pourcent(rendementPilote())} de la normale, sans événements. Mais tous les ${R.shutdown.joursMin} à ${R.shutdown.joursMax} jours, un shutdown arrête la mine : gardez jusqu'à <b>${dollars(pireShutdown())}</b> de côté.</p>`
     + `<div class="ligne"><button class="ok" data-type="pilote" data-numero="${jeu.numero}" ${!jeu.pilote && bloque ? "disabled" : ""}>${jeu.pilote ? "Reprendre la gestion" : bloque || "Activer" + (jeu.chef ? "" : ` (${dollars(R.pilote.prix)})`)}</button></div>`;
 }
 
 // Un stock : ce qui est là (plein), ce qui arrive (rayé), et la place qui reste (blanc)
-function dessinerStock(nom, unite, stock, place, arrive, parJour) {
+function dessinerStock(nom, unite, stock, place, arrive, parJour, parPersonne) {
   const gens = habitants() + (jeu.shutdown && !enShutdown() ? jeu.shutdown.renforts : 0);
-  const jours = place / (gens || 1), assez = jours >= R.joursDeStockConseilles, max = Math.floor(place / R.joursDeStockConseilles);
+  const jours = place / (gens * parPersonne || 1), assez = jours >= R.joursDeStockConseilles, max = Math.floor(place / R.joursDeStockConseilles / parPersonne);
   const enPlus = Math.min(arrive, place - stock);
   return `<div class="stock"><div class="titreStock"><span>${nom}</span><span>${stock} / ${place} ${unite}</span></div>
     <div class="barreStock"><div class="la" style="width:${stock / place * 100}%"></div><div class="route2" style="width:${enPlus / place * 100}%"></div></div>
     <p class="detail">${parJour} par jour : ${reserve(stock, parJour)}.${arrive ? ` ${arrive} en route (rayé).` : ""} Place libre : ${place - stock}.</p>
-    <p class="${assez ? "oui" : "alerte"}">${assez ? `Assez grand jusqu'à ${max} personnes (vous : ${gens}).` : `Trop petit pour ${gens} personnes : agrandissez-le ! Plein, il tient ${reserve(place, gens).replace(" de réserve", "")}.`}</p></div>`;
+    <p class="${assez ? "oui" : "alerte"}">${assez ? `Assez grand jusqu'à ${max} personnes (vous : ${gens}).` : `Trop petit pour ${gens} personnes : agrandissez-le ! Plein, il tient ${reserve(place, gens * parPersonne).replace(" de réserve", "")}.`}</p></div>`;
 }
 
 function afficher() {
@@ -997,7 +1219,7 @@ function afficherRegion() {
 
   document.querySelectorAll(".site").forEach(b => {
     const n = Number(b.dataset.numero), mine = societe.mines[n];
-    const [classe, texte] = mine ? etatMine(mine) : [prixMine(n) < societe.argent ? "achetable" : "verrou", dollars(prixMine(n))];
+    const [classe, texte] = mine ? etatMine(mine) : [prixMine(n) < societe.argent && !achatBloque(n) ? "achetable" : "verrou", dollars(prixMine(n))];
     b.className = "site " + classe + (n === mineChoisie ? " choisi" : "");
     b.innerHTML = `<span>${R.mines[n].nom}<small>${texte}</small></span>`;
   });
@@ -1005,28 +1227,83 @@ function afficherRegion() {
   const m = R.mines[mineChoisie], mine = societe.mines[mineChoisie];
   const ligne = (a, b, mal) => `<tr><td>${a}</td><td class="${mal ? "alerte" : ""}">${b}</td></tr>`;
   if (!mine) {
-    const prix = prixMine(mineChoisie), manque = prix - societe.argent + 1;
-    $("panneauRegion").innerHTML = `<h2>${m.nom}</h2><p class="detail">${societe.perdues[mineChoisie] ? "Mine perdue, à racheter à prix réduit." : "Mine à vendre."}</p>
-      <table>${ligne("Minerai", m.minerai)}${ligne("Gain par mineur", dollars(m.gain) + " par jour")}${ligne("Frais du camp", dollars(dans({ ...{ numero: mineChoisie, niveau: societe.niveau } }, fraisDuCamp)) + " par soir")}${ligne("Livrée avec", R.mineursDepart + " mineurs, " + R.nombreChambres + " chambres")}${ligne("Prix", dollars(prix))}</table>
-      <button class="ok" data-type="acheter" data-numero="${mineChoisie}" ${manque > 0 ? "disabled" : ""}>${manque > 0 ? "Il manque " + dollars(manque) : "Acheter (" + dollars(prix) + ")"}</button>
-      <p class="detail" style="margin-top:10px">Avant d'acheter, mettez vos autres mines en pilotage automatique, et gardez de quoi payer un shutdown.</p>`;
+    const prix = prixMine(mineChoisie), manque = prix - societe.argent + 1, bloque = achatBloque(mineChoisie), perdue = !!societe.perdues[mineChoisie];
+    const h = heritage(mineChoisie), a = h.ameliorations, equipe = nom => a[nom] ? NIVEAUX_EQUIPE[a[nom]] : "aucun";
+    $("panneauRegion").innerHTML = `<h2>${m.nom}</h2><p class="detail">${perdue ? "Mine perdue, à racheter à prix réduit." : "Mine à vendre."}</p>
+      <p style="margin:8px 0"><b>Son défi :</b> ${m.defi.texte}</p>
+      <table>${ligne("Minerai", m.minerai)}${ligne("Gain par mineur", dollars(m.gain) + " par jour")}${ligne("Frais du camp", dollars(dans({ numero: mineChoisie, niveau: societe.niveau }, fraisDuCamp)) + " par soir")}${ligne("Mineurs et chambres", m.mineurs + " et " + m.chambres)}${ligne("Prix", dollars(prix))}</table>
+      <button class="ok" data-type="acheter" data-numero="${mineChoisie}" ${manque > 0 || bloque ? "disabled" : ""}>${manque > 0 ? "Il manque " + dollars(manque) : bloque ? "Pas encore possible" : "Acheter (" + dollars(prix) + ")"}</button>
+      ${bloque ? `<p class="alerte" style="margin-top:8px">${bloque}.</p>` : ""}
+      <div class="action"><h3>${perdue ? "Vous retrouvez" : "Elle ne part pas de zéro"}</h3>
+        <table>${ligne("Équipements de la mine", (a.machines || 0) + " sur " + R.machines.length)}${ligne("Ingénieurs", equipe("ingenieurs"))}${ligne("Géologues", equipe("geologues"))}${ligne("Améliorations du camp", Object.keys(R.ameliorations).reduce((t, nom) => t + (a[nom] || 0), 0))}</table>
+        <p class="detail">${perdue ? "Ce qui était construit est resté sur place." : "La moitié des niveaux de votre meilleure mine. Plus vos mines sont avancées, mieux elle démarre."}</p></div>`;
   } else {
     $("panneauRegion").innerHTML = dans(mine, () => {
       const s = calculerSoir(), soucis = problemes(), d = jeu.shutdown;
       return `<h2>${m.nom}</h2><p class="detail">${m.minerai}, ${etatMine(mine)[1].toLowerCase()}.</p>
         ${soucis.length ? `<p class="alerte">${soucis.join(" ")}</p>` : ""}
         ${d ? `<p class="alerte">${d.etat === "encours" ? `Shutdown en cours, encore ${pluriel(d.reste, "jour")}. À vous de gérer !` : `Shutdown dans ${pluriel(d.reste, "jour")} : ${d.renforts} renforts, ${dollars(d.cout)} par jour. Entrez pour préparer.`}</p>` : ""}
-        <button class="ok" data-type="entrer" data-numero="${mineChoisie}">Entrer dans la mine</button>
-        <table style="margin-top:12px">${ligne("Ce soir", signe(netDuSoir()) + " $", netDuSoir() < 0)}${ligne("Moral", jeu.moral + " / 100", jeu.moral < R.moralCritique)}${ligne("Mineurs", jeu.mineurs + (jeu.renforts ? " + " + jeu.renforts + " renforts" : ""))}${ligne("Repas en stock", jeu.nourriture + " / " + placeRepas(), !piloteActif() && jeu.nourriture < s.besoinRepas)}${ligne("Eau en stock", jeu.eau + " / " + placeEau(), !piloteActif() && jeu.eau < s.besoinEau)}</table>
+        <div class="ligne"><button class="ok" data-type="entrer" data-numero="${mineChoisie}">Entrer dans la mine</button>
+        ${mesMines().length > 1 ? `<button class="ok" style="--couleur: var(--bon)" data-type="transfert" data-numero="${mineChoisie}">Transférer</button>` : ""}</div>
+        <table style="margin-top:12px">${ligne("Ce soir", signe(netDuSoir()) + " $", netDuSoir() < 0)}${ligne("Moral", jeu.moral + " / 100", jeu.moral < R.moralCritique)}${ligne("Mineurs", jeu.mineurs + (jeu.renforts ? " + " + jeu.renforts + " renforts" : "") + " / " + nombreChambres() + " chambres")}${ligne("Repas en stock", jeu.nourriture + " / " + placeRepas(), !piloteActif() && jeu.nourriture < s.besoinRepas)}${ligne("Eau en stock", jeu.eau + " / " + placeEau(), !piloteActif() && jeu.eau < s.besoinEau)}
+        ${ligne("Profondeur", R.profondeurs[jeu.profondeur - 1].nom.toLowerCase())}${ligne("Équipements de la mine", niveauDe("machines") + " sur " + R.machines.length)}${ligne("Ingénieurs", NIVEAUX_EQUIPE[niveauDe("ingenieurs")])}${ligne("Géologues", NIVEAUX_EQUIPE[niveauDe("geologues")])}${ligne("Chantier", jeu.chantier ? jeu.chantier.titre + `, ${jeu.chantier.reste} j` : "aucun")}</table>
+        <p class="detail" style="margin-top:8px"><b>Son défi :</b> ${m.defi.texte}</p>
         <div class="action"><h3>Pilotage automatique</h3>${blocPilote()}</div>`;
     });
   }
+  const libres = mesMines().filter(mine => dans(mine, chantierPossible));
   $("conseil").textContent = alertes.length ? "À voir avant de continuer : " + alertes.map(a => a.nom).join(", ") + "."
     : prevus.length ? "Préparez le shutdown : " + prevus.map(a => a.nom).join(", ") + "."
+    : libres.length ? "Un chantier est possible à : " + libres.map(a => a.nom).join(", ") + "."
     : "« Jour suivant » fait avancer toutes vos mines.";
 }
 
 /* ---------- L'intérieur d'une mine ---------- */
+// Une ligne avec un bouton pour acheter. "bloque" = le texte à montrer si ce n'est pas possible.
+const offre = (type, i, nom, effet, prix, texte, bloque) =>
+  `<div class="offre"><div><b>${nom}</b><div class="detail">${effet}</div></div>`
+  + `<button class="ok" data-type="${type}" data-numero="${i}" ${bloque || !peutPayer(prix) ? "disabled" : ""}>${bloque || (peutPayer(prix) ? `${texte} (${dollars(prix)})` : "Il faut " + dollars(prix))}</button></div>`;
+const remplir = (classe, html) => document.querySelectorAll(classe).forEach(zone => zone.innerHTML = html);
+
+// Le panneau de la mine : chantier, profondeurs, équipements et équipes
+function afficherLaMine() {
+  const c = jeu.chantier, occupe = c ? "Chantier en cours" : "";
+  remplir(".zoneChantier", c
+    ? `<div class="chantier"><b>Chantier : ${c.titre}</b><div class="cases">${Array.from({ length: c.total }, (_, i) => `<i class="${i < c.total - c.reste ? "fait" : ""}"></i>`).join("")}</div>
+       <p class="detail">Encore ${pluriel(c.reste, "jour")}. Les autres chantiers attendent.</p></div>`
+    : `<div class="chantier"><b>Aucun chantier en cours</b><p class="detail">L'équipe est libre : choisissez ce qu'elle construit.</p></div>`);
+
+  $("zoneProfondeur").innerHTML = R.profondeurs.map((p, i) => {
+    const fois = `Production × ${p.production.toLocaleString("fr-FR")}`;
+    if (i < jeu.profondeur) return `<div class="etage n${i}"><b>${p.nom} : ouvert</b><div class="detail">${fois}</div></div>`;
+    let texte = "Ouvrez d'abord l'étage du dessus.";
+    if (i === jeu.profondeur) {
+      const g = niveauDe("geologues"), manque = p.recherche - jeu.recherche;
+      if (c && c.nom === "profondeur") texte = `On creuse ! Encore ${pluriel(c.reste, "jour")}.`;
+      else if (filonTrouve()) {
+        const bloque = niveauDe("ingenieurs") < p.ingenieurs ? "Il faut des ingénieurs (" + NIVEAUX_EQUIPE[p.ingenieurs] + ")" : occupe || (peutPayer(prixProfondeur()) ? "" : "Il faut " + dollars(prixProfondeur()));
+        texte = `Filon trouvé ! ${fois}, chantier de ${pluriel(dureeChantier(p.jours), "jour")}.<br><button class="ok" data-type="profondeur" ${bloque ? "disabled" : ""}>${bloque || `Ouvrir (${dollars(prixProfondeur())})`}</button>`;
+      } else texte = `<div class="jauge"><div style="width:${jeu.recherche / p.recherche * 100}%"></div></div>` + (g ? `Les géologues cherchent un filon : encore ${pluriel(Math.ceil(manque / g), "jour")}.` : "Il faut des géologues pour chercher un filon.");
+    }
+    return `<div class="etage n${i} ferme"><b>${p.nom}</b><div class="detail">${texte}</div></div>`;
+  }).join("");
+
+  const n = niveauDe("machines"), m = R.machines[n], installes = R.machines.slice(0, n).map(x => x.nom);
+  remplir(".zoneMachines", `<p class="detail">Installés (${n} sur ${R.machines.length}) : ${installes.join(", ") || "aucun"}.</p>` + (m
+    ? offre("machine", 0, m.nom, `+${Math.round(m.gain * richesse() * multiplicateur())} $ par mineur et par jour<br>Chantier de ${pluriel(dureeChantier(m.jours), "jour")}`, prixMachine(m), "Installer",
+        m.profondeur > jeu.profondeur ? "Il faut le " + R.profondeurs[m.profondeur - 1].nom.toLowerCase() : occupe)
+      + (R.machines[n + 1] ? `<p class="detail">Ensuite : ${R.machines.slice(n + 1, n + 3).map(x => x.nom).join(", ")}.</p>` : "")
+    : `<p class="oui">Tous les équipements sont installés !</p>`));
+
+  remplir(".zoneEquipes", Object.keys(EQUIPES).map(nom => {
+    const k = niveauDe(nom), max = k >= R.equipes[nom].prix.length, attente = experienceManquante(nom);
+    const actuel = k ? `${EQUIPES[nom].effet(k)}<br>Salaire : ${dollars(salaireEquipe(nom, k))} par jour.` : "Personne pour l'instant.";
+    const suite = max ? "" : `<br><b>Niveau ${NIVEAUX_EQUIPE[k + 1]} :</b> ${EQUIPES[nom].effet(k + 1)} Salaire : ${dollars(salaireEquipe(nom, k + 1))}.`;
+    return offre("equipe", nom, EQUIPES[nom].nom + (k ? " : " + NIVEAUX_EQUIPE[k] : ""), actuel + suite, max ? 0 : prixEquipe(nom), k ? "Former" : "Engager",
+      max ? "Au maximum" : attente ? "Encore " + pluriel(attente, "jour") + " d'expérience" : "");
+  }).join(""));
+}
+
 function afficherCamp() {
   const s = calculerSoir(), auto = piloteActif(), p = calculerPilote();
 
@@ -1036,14 +1313,14 @@ function afficherCamp() {
     stat("Moral", jeu.moral + " / 100", `<div class="jauge"><div style="width:${jeu.moral}%;background:${couleur}"></div></div>${auto ? "Géré par le pilote" : "Ce soir : " + signe(s.moral)}${jeu.moral < R.moralCritique ? ". Des mineurs s'en vont !" : ""}`, jeu.moral < R.moralCritique) +
     stat("Repas", jeu.nourriture + " / " + placeRepas(), s.besoinRepas + " par jour, " + reserve(jeu.nourriture, s.besoinRepas), !auto && jeu.nourriture < 2 * s.besoinRepas) +
     stat("Eau", jeu.eau + " / " + placeEau(), s.besoinEau + " par jour, " + reserve(jeu.eau, s.besoinEau), !auto && jeu.eau < 2 * s.besoinEau) +
-    stat("Mineurs", jeu.mineurs + (jeu.renforts ? " + " + jeu.renforts : ""), jeu.renforts ? "renforts du shutdown" : jeu.recrues ? "+" + jeu.recrues + " demain matin" : jeu.malades ? jeu.malades + " au repos" : "Tous au travail") +
+    stat("Mineurs", jeu.mineurs + (jeu.renforts ? " + " + jeu.renforts : ""), jeu.renforts ? "renforts du shutdown" : jeu.recrues + jeu.arrivants ? "+" + (jeu.recrues + jeu.arrivants) + " demain matin" : jeu.malades ? jeu.malades + " au repos" : "Tous au travail") +
     stat("Chambres sales", jeu.sales + " / " + nombreChambres(), placesLibres() + " libres" + (jeu.cassees ? ", " + jeu.cassees + " abîmées" : ""), jeu.sales > R.salesToleres);
 
   // Le shutdown : une liste de ce qui est prêt et de ce qui manque
   const d = jeu.shutdown;
   $("zoneShutdown").hidden = !d;
   if (d) {
-    const gens = jeu.mineurs + d.renforts, total = gens * (d.etat === "encours" ? d.reste : R.shutdown.duree), enRoute = quoi => jeu.camions.reduce((t, c) => t + c[quoi], 0);
+    const gens = jeu.mineurs + jeu.arrivants + d.renforts, total = gens * (d.etat === "encours" ? d.reste : R.shutdown.duree), totalEau = Math.ceil(total * soifNormale()), enRoute = quoi => jeu.camions.reduce((t, c) => t + c[quoi], 0);
     const etat = (ok, oui, non) => `<li class="${ok ? "oui" : "alerte"}">${ok ? oui : non}</li>`;
     const repas = jeu.nourriture + enRoute("repas"), eau = jeu.eau + enRoute("eau"), lits = cabinesManquantes();
     $("zoneShutdown").classList.toggle("encours", d.etat === "encours");
@@ -1051,19 +1328,19 @@ function afficherCamp() {
       <p>${d.renforts} renforts, donc <b>${gens} personnes</b>. Travaux : <b>${dollars(d.cout)} par jour</b>, sans production. Moral : −${R.shutdown.fatigue} de plus par soir.</p>
       <ul>${etat(!lits, "Tout le monde a un lit", "Il manque " + pluriel(lits, "lit") + " : louez des cabines")}
       ${etat(repas >= total, `Assez de repas (${repas} pour ${total})`, `Repas : ${repas} sur ${total}, à commander`)}
-      ${etat(eau >= total, `Assez d'eau (${eau} pour ${total})`, `Eau : ${eau} sur ${total}, à commander`)}</ul>
+      ${etat(eau >= totalEau, `Assez d'eau (${eau} pour ${totalEau})`, `Eau : ${eau} sur ${totalEau}, à commander`)}</ul>
       <p class="detail">Total pour tout le shutdown, camions en route compris. Pour le moral : foyer, repas et ménage.</p>`;
   }
   $("piloteMine").innerHTML = blocPilote();
 
   // Les stocks et la consommation
   const enRoute = quoi => jeu.camions.reduce((t, c) => t + c[quoi], 0);
-  $("stocks").innerHTML = dessinerStock("Repas", "repas", jeu.nourriture, placeRepas(), enRoute("repas"), s.besoinRepas)
-    + dessinerStock("Eau", "rations", jeu.eau, placeEau(), enRoute("eau"), s.besoinEau)
+  $("stocks").innerHTML = dessinerStock("Repas", "repas", jeu.nourriture, placeRepas(), enRoute("repas"), s.besoinRepas, 1)
+    + dessinerStock("Eau", "rations", jeu.eau, placeEau(), enRoute("eau"), s.besoinEau, soifNormale())
     + (auto ? `<p class="detail">Le pilote automatique achète chaque jour ce qu'il faut : ce stock ne bouge pas. Il servira pendant le shutdown.</p>` : "");
-  const conso = (n, unite, stock) => `<p>Consommation :</p><div class="grosChiffre">${n} ${unite} par jour</div><p class="detail">1 par personne et par jour.</p><p>En stock : <b>${stock}</b>, soit ${reserve(stock, n)}.</p>`;
-  $("consoRepas").innerHTML = conso(s.besoinRepas, "repas", jeu.nourriture);
-  $("consoEau").innerHTML = conso(s.besoinEau, "rations", jeu.eau) + (jeu.soif > 1 ? `<p class="alerte">Canicule : aujourd'hui, on boit ${jeu.soif} fois plus !</p>` : "");
+  const conso = (n, unite, stock, chacun) => `<p>Consommation :</p><div class="grosChiffre">${n} ${unite} par jour</div><p class="detail">${chacun.toLocaleString("fr-FR")} par personne et par jour.</p><p>En stock : <b>${stock}</b>, soit ${reserve(stock, n)}.</p>`;
+  $("consoRepas").innerHTML = conso(s.besoinRepas, "repas", jeu.nourriture, 1);
+  $("consoEau").innerHTML = conso(s.besoinEau, "rations", jeu.eau, soifNormale()) + (jeu.soif > 1 ? `<p class="alerte">Canicule : aujourd'hui, on boit ${jeu.soif} fois plus !</p>` : "");
 
   const ev = jeu.evenement;
   $("evenement").className = "carte" + (ev ? ev.bon ? " bon" : " mauvais" : "");
@@ -1076,6 +1353,7 @@ function afficherCamp() {
   $("annonce").hidden = !ev || ev.vu || !!jeu.fin;
   $("annonce").className = ev && ev.bon ? "bon" : "mauvais";
   if (ev) $("annonceTexte").innerHTML = `${iconeEvenement(ev.nom)}<h2>${ev.nom}</h2><p>${ev.texte}</p>`;
+  if (jeu.matin.length) $("evenement").innerHTML += `<p id="nouvellesDuMatin"><b>Ce matin :</b> ${jeu.matin.join(" ")}</p>`;
   if (jeu.bilanMoral) $("evenement").innerHTML += `<p id="bilanMoral"><b>Hier soir :</b> ${jeu.bilanMoral}.</p>`;
 
   $("camions").innerHTML = jeu.camions.length
@@ -1084,40 +1362,39 @@ function afficherCamp() {
 
   majCarte(s);
 
-  const nuit = chambresSaliesCetteNuit(), tenue = 1 / R.salissureParMineur;
+  const nuit = chambresSaliesCetteNuit(), tenue = 1 / salissure();
   $("prochaineNuit").textContent = nuit
     ? "La nuit prochaine : " + pluriel(nuit, "chambre") + " de plus à nettoyer."
     : jeu.sales >= habitants() ? "Toutes les chambres occupées sont déjà sales !" : "La nuit prochaine : aucune chambre de plus à nettoyer.";
   $("pourquoiSale").textContent = "Une chambre propre tient en moyenne "
     + (Math.round(tenue * 10) / 10).toLocaleString("fr-FR") + (tenue >= 2 ? " jours" : " jour")
     + " avant que la poussière rouge et les bottes la salissent. Les mineurs n'ont pas tous reçu une chambre propre le même jour,"
-    + " donc chaque nuit une partie seulement devient sale : environ " + Math.round(R.salissureParMineur * 10)
+    + " donc chaque nuit une partie seulement devient sale : environ " + Math.round(salissure() * 10)
     + " chambres occupées sur 10. Une chambre vide ne se salit pas toute seule, mais une chambre sale le reste jusqu'au ménage :"
     + " sans nettoyage, elles finissent toutes sales.";
 
   // La vie du camp
-  const offre = (type, i, nom, effet, prix, texte, bloque) =>
-    `<div class="offre"><div><b>${nom}</b><div class="detail">${effet}</div></div>`
-    + `<button class="ok" data-type="${type}" data-numero="${i}" ${bloque || !peutPayer(prix) ? "disabled" : ""}>${bloque || (peutPayer(prix) ? `${texte} (${dollars(prix)})` : "Il faut " + dollars(prix))}</button></div>`;
   $("activites").innerHTML = R.activites.map((a, i) => offre("activite", i, a.nom, `+${a.moral} de moral tout de suite`, a.prix, "Organiser",
-    jeu.jour < activitePossibleLe(i) ? "Possible au jour " + activitePossibleLe(i) : jeu.moral >= 100 ? "Moral au maximum" : "")).join("");
+    jeu.jour < activitePossibleLe(i) ? "Possible le " + leJour(activitePossibleLe(i)) : jeu.moral >= 100 ? "Moral au maximum" : "")).join("");
   const equipements = R.equipements.map((e, i) => offre("equipement", i, e.nom, `+${e.moralParSoir} de moral chaque soir`, e.prix, "Acheter",
     jeu.equipements.includes(i) ? "Installé" : "")).join("");
   document.querySelectorAll(".equipements").forEach(zone => zone.innerHTML = equipements);
 
   // Les améliorations : chaque zone dit dans data-ameliorer ce qu'elle propose
+  afficherLaMine();
   document.querySelectorAll("[data-ameliorer]").forEach(zone => zone.innerHTML = zone.dataset.ameliorer.split(" ").map(nom => {
     const a = R.ameliorations[nom], n = niveauDe(nom);
-    return offre("amelioration", nom, AMELIORATIONS[nom].nom, AMELIORATIONS[nom].effet(a.effet) + `<br>Niveau ${n} sur ${a.max}`,
-      prixAmelioration(nom), "Améliorer", n >= a.max ? "Au maximum" : "");
+    return offre("amelioration", nom, AMELIORATIONS[nom].nom, AMELIORATIONS[nom].effet(a.effet) + `<br>Niveau ${n} sur ${a.max}, chantier de ${pluriel(dureeChantier(a.jours), "jour")}`,
+      prixAmelioration(nom), "Améliorer", n >= a.max ? "Au maximum" : jeu.chantier ? "Chantier en cours" : "");
   }).join(""));
-  $("infoMine").innerHTML = `Chaque mineur rapporte <b>${dollars(gainParMineur())}</b> par jour. Ce soir, la mine rapportera <b>${dollars(auto ? p.gains : s.gains)}</b>, et le camp coûtera ${dollars(fraisDuCamp())}.`;
+  $("infoMine").innerHTML = `Chaque mineur rapporte <b>${dollars(gainParMineur())}</b> par jour. Ce soir, la mine rapportera <b>${dollars(auto ? p.gains : s.gains)}</b>, et le camp coûtera ${dollars(fraisDuCamp() + salaires())}.`;
   const ligne = (a, b, mal) => `<tr><td>${a}</td><td class="${mal ? "alerte" : ""}">${b}</td></tr>`;
   $("prevision").innerHTML = auto
-    ? ligne("Travail des mineurs", "+" + dollars(p.gains)) + ligne("Frais du camp", "−" + dollars(fraisDuCamp())) + ligne("Repas et eau", "−" + dollars(p.courses))
+    ? ligne("Travail des mineurs", "+" + dollars(p.gains)) + ligne("Frais du camp", "−" + dollars(fraisDuCamp())) + (salaires() ? ligne("Ingénieurs et géologues", "−" + dollars(salaires())) : "") + ligne("Repas et eau", "−" + dollars(p.courses))
       + ligne("Ménage et réparations", "−" + dollars(p.menage)) + ligne("Total du pilote automatique", signe(p.net) + " $", p.net < 0)
     : ligne("Travail des mineurs", "+" + dollars(s.gains)) +
       ligne("Frais du camp", "−" + dollars(fraisDuCamp())) +
+      (salaires() ? ligne("Ingénieurs et géologues", "−" + dollars(salaires())) : "") +
       (s.travaux ? ligne("Travaux du shutdown", "−" + dollars(s.travaux), true) : "") +
       ligne("Repas mangés", s.manqueRepas ? "il en manque " + s.manqueRepas : s.besoinRepas, s.manqueRepas) +
       ligne("Rations d'eau bues", s.manqueEau ? "il en manque " + s.manqueEau : s.besoinEau, s.manqueEau) +
@@ -1132,13 +1409,19 @@ function afficherCamp() {
     if (jeu.sales > R.salesToleres && menagePossible() > 0) conseils.push("Il reste des chambres sales.");
     if (jeu.moral < 40 && R.activites.some((a, i) => jeu.jour >= activitePossibleLe(i) && peutPayer(a.prix))) conseils.push("Une activité peut remonter le moral.");
   }
+  if (chantierPossible()) conseils.push("Un chantier est possible dans la mine.");
   const ailleurs = mesMines().filter(m => m !== jeu && etatMine(m)[0] === "alerte");
   if (ailleurs.length) conseils.push("À voir aussi : " + ailleurs.map(m => m.nom).join(", ") + ".");
   $("conseil").textContent = conseils.join(" ") || "Tout le monde est prêt ? Passez au jour suivant.";
 
   $("journal").innerHTML = societe.journal.map(t => `<p>${t}</p>`).join("");
   $("infoMenage").textContent = `${R.prixMenage} $ par chambre. Encore ${menagePossible()} possibles aujourd'hui.`;
-  $("infoEmbauche").textContent = `${R.prixEmbauche} $ par mineur, qui rapporte ensuite ${gainParMineur()} $ par jour. Encore ${embauchePossible()} possibles aujourd'hui.`;
+  $("infoEmbauche").textContent = `${prixEmbauche()} $ par mineur, qui rapporte ensuite ${gainParMineur()} $ par jour. Encore ${embauchePossible()} possibles aujourd'hui.`;
+  // Les mines où on peut envoyer des mineurs (on garde celle qui était choisie)
+  const autres = mesMines().filter(m => m !== jeu), choix = $("qVers").value;
+  $("zoneTransfert").hidden = !autres.length; $("pasDeTransfert").hidden = !!autres.length;
+  $("qVers").innerHTML = autres.map(m => `<option value="${m.numero}">${m.nom} (${pluriel(dans(m, placesLibres), "place")})</option>`).join("");
+  if (autres.some(m => String(m.numero) === choix)) $("qVers").value = choix;
   $("zoneReparation").hidden = jeu.cassees === 0;
   $("bReparer").textContent = `Réparer 1 sur ${jeu.cassees} (${dollars(R.prixReparation)})`;
   $("bReparer").disabled = !peutPayer(R.prixReparation);
@@ -1153,14 +1436,24 @@ function afficherPrix() {
   const repas = lire("qRepas"), eau = lire("qEau"), m = lire("qMenage"), e = lire("qEmbauche"), c = lire("qCabines");
   bouton("bCommander", "Commander", prixCommande(repas, eau), repas + eau > 0);
   bouton("bMenage", "Nettoyer", m * R.prixMenage, m > 0 && m <= menagePossible());
-  bouton("bEmbauche", "Embaucher", e * R.prixEmbauche, e > 0 && e <= embauchePossible());
+  bouton("bEmbauche", "Embaucher", e * prixEmbauche(), e > 0 && e <= embauchePossible());
   bouton("bCabines", "Louer", c * R.shutdown.prixCabine, c > 0 && !!jeu.shutdown);
 
+  // Le transfert : ce qu'une mine perd et ce que l'autre gagne
+  const vers = societe.mines[$("qVers").value], n = lire("qTransfert");
+  if (vers && vers !== jeu) {
+    const max = transfertPossible(vers), perte = productionDe(n), gain = dans(vers, () => productionDe(n));
+    bouton("bTransfert", "Transférer", n * R.transfert.prix, n > 0 && n <= max);
+    $("infoTransfert").innerHTML = `<table><tr><td>${jeu.nom}</td><td class="${perte ? "alerte" : ""}">${signe(-perte)} $ par jour</td></tr><tr><td>${vers.nom}</td><td class="${gain ? "oui" : ""}">${signe(gain)} $ par jour</td></tr></table>
+      <p class="detail">Ils voyagent aujourd'hui et travaillent demain. ${R.transfert.prix} $ par mineur.</p>`
+      + (n > max ? `<p class="alerte">${jeu.mineurs - R.transfert.minimum < n ? `Il doit rester ${R.transfert.minimum} mineurs ici.` : "Pas assez de chambres libres là-bas."} Maximum : ${max}.</p>` : "");
+  }
+
   // Le camion va-t-il déborder ? On devine le stock du jour de son arrivée.
-  const mange = piloteActif() ? 0 : habitants() * R.delaiLivraison, enRoute = quoi => jeu.camions.reduce((t, x) => t + x[quoi], 0);
+  const mange = piloteActif() ? 0 : habitants() * delaiLivraison(), enRoute = quoi => jeu.camions.reduce((t, x) => t + x[quoi], 0);
   const trop = (stock, quoi, n, place) => n ? Math.max(0, stock + enRoute(quoi) - mange + n - place) : 0;
   const tropRepas = trop(jeu.nourriture, "repas", repas, placeRepas()), tropEau = trop(jeu.eau, "eau", eau, placeEau());
-  $("infoCommande").innerHTML = `Arrivée le jour ${(jeu.jour + R.delaiLivraison - 1) % R.joursParNiveau + 1}. Repas ${R.prixRepas} $, eau ${R.prixEau} $, camion ${R.fraisCamion} $.`
+  $("infoCommande").innerHTML = `Arrivée le ${leJour(jeu.jour + delaiLivraison())} (${pluriel(delaiLivraison(), "jour")}). Repas ${R.prixRepas} $, eau ${prixEau()} $, camion ${R.fraisCamion} $.`
     + (tropRepas || tropEau ? `<br><span class="alerte">Pas assez de place : environ ${[tropRepas ? tropRepas + " repas" : "", tropEau ? tropEau + " rations d'eau" : ""].filter(Boolean).join(" et ")} seront perdus. Commandez moins, ou agrandissez.</span>` : "");
 }
 
@@ -1206,17 +1499,23 @@ $("bMenage").onclick = () => { nettoyer(lire("qMenage")); afficher(); };
 $("bEmbauche").onclick = () => { embaucher(lire("qEmbauche")); afficher(); };
 $("bReparer").onclick = () => { reparer(); afficher(); };
 $("bCabines").onclick = () => { louerCabines(lire("qCabines")); preparerChamps(); afficher(); };
+$("bTransfert").onclick = () => { transferer(lire("qTransfert"), societe.mines[$("qVers").value]); afficher(); };
+$("qVers").onchange = () => afficherPrix();
 $("bCarte").onclick = () => { vue = "region"; mineChoisie = jeu.numero; afficher(); };
 document.querySelector("main").addEventListener("click", clic => {   // tous les boutons fabriqués par le code
   const b = clic.target.closest("button[data-type]");
   if (!b) return;
   const numero = b.dataset.numero, type = b.dataset.type;
   if (type === "entrer") return entrer(Number(numero));
+  if (type === "transfert") { entrer(Number(numero)); lieuOuvert = "bureau"; return choisirOnglet("lieu"); }
   if (type === "depot") { lieuOuvert = "depot"; return choisirOnglet("lieu"); }
   if (type === "acheter") acheterMine(Number(numero));
   else if (type === "pilote") dans(societe.mines[numero], basculerPilote);
   else if (type === "activite") faireActivite(Number(numero));
   else if (type === "equipement") acheterEquipement(Number(numero));
+  else if (type === "machine") installerMachine();
+  else if (type === "profondeur") ouvrirProfondeur();
+  else if (type === "equipe") engager(numero);
   else ameliorer(numero);
   afficher();
 });
@@ -1316,7 +1615,7 @@ $("legende").innerHTML = [["occupee", "occupée"], ["libre", "libre"], ["sale", 
 // Les places des maisons : 6 par rangée, plus serrées quand on en construit d'autres
 let PLACES = [];
 function placerMaisons(n) {
-  const colonnes = n <= 30 ? 6 : Math.max(7, Math.ceil(n / 8)), rangees = Math.max(5, Math.ceil(n / colonnes));
+  const colonnes = Math.max(6, Math.ceil(Math.sqrt(n * 0.88))), rangees = Math.max(5, Math.ceil(n / colonnes));
   PLACES = Array.from({ length: n }, (_, i) => ({ x: 217 + (i % colonnes) * 162 / colonnes, y: 22 + Math.floor(i / colonnes) * 185 / rangees }));
   mineurs = mineurs.map(m => endroitLibre(m.x, m.y) ? { ...m, butX: m.x, butY: m.y } : creerMineur());   // personne ne reste coincé
 }
@@ -1331,6 +1630,9 @@ const TENUES = [];
   motif([...CORPS, ...jambes], { H: "#ffd23f", L: "#ffffff", S: peau, N: "#2b1512", C: habit, J: "#ffe99a", P: "#33415c" })))));
 // Les renforts du shutdown : casque blanc et gilet jaune fluo (numéros 20 à 23)
 PEAUX.forEach(peau => TENUES.push(PAS.map(jambes => motif([...CORPS, ...jambes], { H: "#ffffff", L: "#d8433a", S: peau, N: "#2b1512", C: "#c8f000", J: "#ffffff", P: "#33415c" }))));
+// L'ingénieur (24) : casque bleu, chemise blanche. Le géologue (25) : chapeau brun, chemise kaki.
+[["#2f6fa8", "#9bd0ee", "#ffffff", "#2f6fa8"], ["#6d3a1e", "#a8713a", "#b7ad4b", "#7a4a08"]].forEach(([H, L, C, J]) =>
+  TENUES.push(PAS.map(jambes => motif([...CORPS, ...jambes], { H, L, S: "#f0b98a", N: "#2b1512", C, J, P: "#4a3a35" }))));
 const BULLES = {
   content: motif(["WWWWWWW", "WR.WRRW".replace(".", "R"), "WRRRRRW", "WWRRRWW", "WWWRWWW", "..WW..."], { W: "#ffffff", R: "#d8433a" }),
   bof:     motif(["WWWWWWW", "WWWWWWW", "WNWNWNW", "WWWWWWW", "WWWWWWW", "..WW..."], { W: "#ffffff", N: "#2b1512" }),
@@ -1376,9 +1678,9 @@ function bougerMineur(m, dt, malade) {
   m.marche = true; m.versGauche = dx < 0;
   m.x += dx / distance * pas; m.y += dy / distance * pas;
 }
-function peindreMineur(m, malade, renfort) {
+function peindreMineur(m, malade, tenueSpeciale) {
   const x = Math.round(m.x) - 4, y = Math.round(m.y) - 12;
-  const dessin = TENUES[renfort ? 20 + m.tenue % 4 : malade ? 16 + m.tenue % 4 : m.tenue][m.marche ? 1 + Math.floor(m.temps * 6) % 2 : 0];
+  const dessin = TENUES[tenueSpeciale || (malade ? 16 + m.tenue % 4 : m.tenue)][m.marche ? 1 + Math.floor(m.temps * 6) % 2 : 0];
   g.fillStyle = "rgba(60, 20, 10, .35)"; g.fillRect(x + 1, y + 11, 6, 2);
   if (m.versGauche) { g.save(); g.translate(x + 8, y); g.scale(-1, 1); g.drawImage(dessin, 0, 0); g.restore(); }
   else g.drawImage(dessin, x, y);
@@ -1533,7 +1835,14 @@ const BATIMENTS = {
 const TOITS = { mine: [27, 14], bureau: [3, 6], eau: [2, 0], depot: [10, 7], refectoire: [3, 7], foyer: [3, 6] };
 const ETOILE = motif(["..N..", ".NON.", "NOOON", ".NON.", "NN.NN"], { N: "#2b1512", O: "#ffd23f" });
 function peindreAmelioration(nom, b) {
-  const n = R.ameliorations[nom] ? niveauDe(nom) : 0;
+  const n = niveauDe(nom === "mine" ? "machines" : nom);
+  if (nom === "mine") for (let i = 1; i < jeu.profondeur; i++) {   // une tour pour descendre, par étage ouvert
+    const x = b.x + (i === 1 ? 72 : 4), y = b.y + 2;
+    rect(x, y + 4, 2, 26, "#2b1512"); rect(x + 10, y + 4, 2, 26, "#2b1512"); rect(x + 1, y + 11, 10, 1, "#a8713a"); rect(x + 1, y + 19, 10, 1, "#a8713a");
+    rect(x - 1, y + 2, 14, 3, "#2b1512"); rect(x + 3, y - 2, 6, 6, "#2b1512"); rect(x + 4, y - 1, 4, 4, "#9aa0a6");
+    if (Math.floor(temps * 4) % 2 && !enShutdown()) rect(x + 5, y - 1, 2, 4, "#ffc94d"); else rect(x + 4, y, 4, 2, "#ffc94d");
+    rect(x + 5, y + 5 + Math.floor((Math.sin(temps) + 1) * 8), 2, 6, "#ffe27a");
+  }
   if (!n) return;
   for (let i = 0; i < Math.min(n, 4); i++) g.drawImage(ETOILE, b.x + TOITS[nom][0] + i * 6, b.y + TOITS[nom][1]);
   if (nom === "mine") for (let i = 0; i < Math.min(n, 5); i++) {   // des tas d'or devant la mine
@@ -1550,6 +1859,16 @@ function peindreLampadaires() {
     const x = 208, y = 40 + i * 34;
     rect(x, y, 2, 16, "#2b1512"); rect(x - 2, y - 4, 6, 5, "#2b1512"); rect(x - 1, y - 3, 4, 3, courant ? "#ffe27a" : "#54707c");
   }
+}
+// Une grue et une barrière rayée, là où il y a un chantier
+const LIEU_CHANTIER = { machines: "mine", profondeur: "mine", refectoire: "refectoire", depot: "depot", eau: "eau" };
+function peindreChantier() {
+  if (!jeu.chantier) return;
+  const l = LIEUX[LIEU_CHANTIER[jeu.chantier.nom]], x = l ? l.x + l.l - 12 : 196, y = l ? l.y + l.h - 38 : 178;
+  rect(x, y, 4, 38, "#2b1512"); for (let i = 0; i < 9; i++) rect(x + 1, y + 1 + i * 4, 2, 2, "#ffc94d");
+  rect(x - 18, y - 2, 32, 4, "#2b1512"); rect(x - 17, y - 1, 30, 2, "#ffc94d"); rect(x + 9, y + 2, 5, 4, "#6b5a55");
+  const fil = 8 + Math.round((Math.sin(temps * 1.5) + 1) * 5); rect(x - 15, y + 2, 1, fil, "#2b1512"); rect(x - 18, y + 2 + fil, 7, 5, "#2b1512"); rect(x - 17, y + 3 + fil, 5, 3, "#c98f50");
+  for (let i = 0; i < 6; i++) rect(x - 20 + i * 5, y + 35, 5, 3, i % 2 ? "#2b1512" : "#ffc94d");
 }
 
 /* ---------- Les images des événements ---------- */
@@ -1611,7 +1930,7 @@ function peindreRoute(dt) {
   if (jeu.recrues) {   // le bus des nouveaux mineurs attend au bord de la route
     const x = 20, y = POS_ROUTE + 6;
     rect(x, y, 38, 16, "#2b1512"); rect(x + 1, y + 1, 36, 13, "#ffc94d");
-    for (let i = 0; i < 5; i++) { rect(x + 3 + i * 7, y + 3, 5, 5, "#54707c"); if (i < jeu.recrues) rect(x + 4 + i * 7, y + 4, 3, 4, "#ffd9a8"); }
+    for (let i = 0; i < 5; i++) { rect(x + 3 + i * 7, y + 3, 5, 5, "#54707c"); if (i < jeu.recrues + jeu.arrivants) rect(x + 4 + i * 7, y + 4, 3, 4, "#ffd9a8"); }
     [5, 28].forEach(d => { rect(x + d, y + 13, 6, 5, "#2b1512"); rect(x + d + 2, y + 14, 2, 2, "#9aa0a6"); });
   }
 }
@@ -1656,7 +1975,13 @@ function peindreCarte(dt) {
     g.drawImage(MAISON[etat], x, y);
     if (etat === "sale") for (let k = 0; k < 2; k++) rect(x + 9 + Math.sin(temps * 5 + i + k * 3) * 7, y + 3 + Math.cos(temps * 7 + i * 2 + k) * 4, 1, 1, "#1b0e0c");   // mouches
   } }));
-  mineurs.forEach((m, i) => { const malade = i < jeu.malades; bougerMineur(m, dt, malade); objets.push({ bas: m.y, peindre: () => peindreMineur(m, malade, i >= jeu.mineurs) }); });
+  mineurs.forEach((m, i) => {
+    const malade = i < jeu.malades, equipe = i - habitants();   // les deux derniers : l'ingénieur et le géologue
+    const tenue = equipe >= 0 ? (equipe === 0 && niveauDe("ingenieurs") ? 24 : 25) : i >= jeu.mineurs ? 20 + m.tenue % 4 : 0;
+    bougerMineur(m, dt, malade);
+    objets.push({ bas: m.y, peindre: () => peindreMineur(m, malade, tenue) });
+  });
+  objets.push({ bas: 250, peindre: peindreChantier });
   objets.push({ bas: 60, peindre: peindreLampadaires });
   bougerMaire(dt);
   if (maire && maire.phase !== "attente") objets.push({ bas: maire.y, peindre: peindreMaire });
@@ -1780,8 +2105,9 @@ choisirOnglet("lieu");
 // Appelée par afficher() : met la carte d'accord avec la partie
 function majCarte(s) {
   if (PLACES.length !== nombreChambres()) placerMaisons(nombreChambres());
-  while (mineurs.length < habitants()) mineurs.push(creerMineur());
-  mineurs.length = habitants();
+  const personnages = habitants() + (niveauDe("ingenieurs") ? 1 : 0) + (niveauDe("geologues") ? 1 : 0);
+  while (mineurs.length < personnages) mineurs.push(creerMineur());
+  mineurs.length = personnages;
   if (!jeu.fin && R.joursMaire.includes(jourDuNiveau()) && !jeu.maireVu[jeu.jour]) {
     jeu.maireVu[jeu.jour] = true;
     lancerMaire();
@@ -1791,7 +2117,8 @@ function majCarte(s) {
     eau: [s.besoinEau + "/jour", false],
     depot: [jeu.nourriture + " repas, " + jeu.eau + " eau", !piloteActif() && (jeu.nourriture < 2 * s.besoinRepas || jeu.eau < 2 * s.besoinEau)],
     maisons: [jeu.sales ? pluriel(jeu.sales, "sale") : "tout est propre", jeu.sales > R.salesToleres],
-    bureau: [jeu.recrues ? "+" + jeu.recrues : "", false]
+    mine: [jeu.chantier && LIEU_CHANTIER[jeu.chantier.nom] === "mine" ? "chantier, " + jeu.chantier.reste + " j" : "", false],
+    bureau: [jeu.recrues + jeu.arrivants ? "+" + (jeu.recrues + jeu.arrivants) : "", false]
   };
   document.querySelectorAll(".lieu").forEach(b => {
     const [texte, besoin] = infos[b.dataset.lieu] || ["", false];
@@ -1809,10 +2136,11 @@ function afficherAide() {
   ouvrirFenetre(`<h2>Bienvenue à ${jeu.nom}</h2>
   <p>Cliquez sur un bâtiment pour ouvrir ses actions sur le côté.</p>
   <ul>
-    <li><b>Dépôt :</b> un camion met ${R.delaiLivraison} jours à venir, commandez à l'avance.</li>
-    <li><b>Chambres et embauche :</b> avec seulement ${R.mineursDepart} mineurs, la mine perd de l'argent. Embauchez, mais il faut loger et nourrir tout le monde.</li>
-    <li><b>Mine :</b> améliorez-la pour gagner plus, puis confiez-la au pilotage automatique.</li>
-    <li><b>Carte des mines :</b> achetez d'autres mines avec l'argent gagné. Attention aux shutdowns !</li>
+    <li><b>Dépôt :</b> un camion met ${delaiLivraison()} jours à venir, commandez à l'avance.</li>
+    <li><b>Chambres et embauche :</b> avec seulement ${jeu.mineurs} mineurs, la mine perd de l'argent. Embauchez, mais il faut loger et nourrir tout le monde.</li>
+    <li><b>Mine :</b> installez des équipements. Les géologues trouvent un filon plus profond, et les ingénieurs l'ouvrent.</li>
+    <li><b>Un seul chantier à la fois :</b> chaque amélioration prend quelques jours.</li>
+    <li><b>Carte des mines :</b> quand le souterrain est ouvert, vous pouvez acheter une autre mine et y transférer des mineurs.</li>
   </ul>
   <p>Si le moral d'une mine tombe à 0, vous la perdez. Sans argent, ou sans aucune mine, la partie est finie.</p>
   <button>Commencer</button>`, () => {});
