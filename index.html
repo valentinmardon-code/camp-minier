@@ -18,6 +18,7 @@ const REGLAGES = {
   // --- La partie ---
   // La partie est sans fin : tous les 14 jours, on passe au niveau suivant, plus difficile.
   joursParNiveau: 14,
+  tutoriel: true,              // true = proposé à chaque nouvelle partie ; false = jamais
   hausseDesFrais: 0.05,        // à chaque niveau, les frais montent de 5 % des frais de départ
   hausseFatigue: 0.5,          // à chaque niveau, un demi-point de moral en moins chaque soir...
   fatigueMaximum: 7,           // ...mais jamais plus que ce nombre
@@ -389,6 +390,23 @@ const REGLAGES = {
   #accueil p { color: #fbe9c0; max-width: 60ch; }
   #bDebuter { background: var(--or); color: var(--encre); font-size: 22px; padding: 14px 36px; }
 
+  /* Le tutoriel : tout devient sombre, sauf l'endroit où il faut regarder */
+  #tutoCadre { position: fixed; z-index: 7; pointer-events: none; outline: 4px solid var(--or); box-shadow: 0 0 0 300vmax rgba(30, 12, 8, .62); }
+  #tutoCadre.agir { animation: clignoter .9s steps(2) infinite; }
+  @keyframes clignoter { 50% { outline-color: #fff; } }
+  #tuto { position: fixed; z-index: 8; width: min(380px, calc(100% - 20px)); padding: 14px 16px; background: var(--carte); color: var(--encre); box-shadow: 0 0 0 4px var(--nuit), 0 0 0 8px var(--or); }
+  #tuto.non { animation: secouer .3s steps(4); }
+  @keyframes secouer { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  #tuto .entete { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+  #tuto .entete img { width: 40px; height: 65px; image-rendering: pixelated; }
+  #tuto h2 { font-size: 18px; color: var(--terre); }
+  #tuto p { margin: 6px 0; }
+  #tuto .consigne { font-weight: 700; background: var(--or); padding: 6px 10px; }
+  #tuto .boutons { display: flex; flex-flow: row-reverse wrap; gap: 10px; margin-top: 12px; }
+  #tuto button { flex: 1 1 auto; box-shadow: 0 0 0 2px var(--nuit); }
+  #tutoSuite { background: var(--terre); color: #fff; }
+  #tuto #tutoPasser { flex: 0 1 auto; margin-right: auto; background: #f0d9a4; color: var(--encre); }
+
   /* La carte des mines */
   #region { display: grid; grid-template-columns: minmax(0, max(600px, calc((100vh - 270px) * 1.07))) minmax(330px, 1fr); gap: 20px; align-items: start; }
   #carteRegion { position: relative; box-shadow: 0 0 0 4px var(--nuit); }
@@ -396,6 +414,7 @@ const REGLAGES = {
   .site { position: absolute; transform: translate(-50%, -50%); width: 8%; height: 8%; padding: 0; background: transparent; }
   .site span { position: absolute; left: 50%; top: 92%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
                background: #6d625c; color: #fff; font-size: 12px; line-height: 1.25; padding: 2px 6px; }
+  .site[data-numero="0"] span { pointer-events: auto; }
   .site small { display: block; font-size: 11px; font-weight: 400; }
   .site.achetable span { background: var(--j2); }
   .site.manuelle span { background: var(--j1); }
@@ -528,7 +547,7 @@ const REGLAGES = {
         <div id="page-stockage" role="tabpanel" style="--couleur: var(--j1)">
           <h2>Stockage : repas et eau</h2>
           <div id="stocks"></div>
-          <div class="action">
+          <div class="action" id="zoneCommande">
             <h3>Commander un camion</h3>
             <div class="ligne"><label for="qRepas">Repas</label>
               <button class="pas" data-pas="-10" data-pour="qRepas" aria-label="10 repas de moins">−10</button>
@@ -547,7 +566,7 @@ const REGLAGES = {
 
         <div id="page-village" role="tabpanel" style="--couleur: var(--j2)">
           <h2>Village : les chambres</h2>
-          <div class="ligne"><label for="qMenage"><b>Ménage</b></label>
+          <div class="ligne" id="zoneMenage"><label for="qMenage"><b>Ménage</b></label>
             <button class="pas" data-pas="-1" data-pour="qMenage" aria-label="1 chambre de moins">−1</button>
             <input id="qMenage" type="number" min="0" value="5">
             <button class="pas" data-pas="1" data-pour="qMenage" aria-label="1 chambre de plus">+1</button>
@@ -577,7 +596,7 @@ const REGLAGES = {
           <div class="aAcheter"><img class="dessin" id="dessinMineur" alt=""><div>
             <b id="titreEmbauche"></b>
             <ul id="infoEmbauche"></ul>
-            <div class="ligne"><label for="qEmbauche" hidden>Mineurs</label>
+            <div class="ligne" id="zoneEmbauche"><label for="qEmbauche" hidden>Mineurs</label>
               <button class="pas" data-pas="-1" data-pour="qEmbauche" aria-label="1 mineur de moins">−1</button>
               <input id="qEmbauche" type="number" min="0" value="1">
               <button class="pas" data-pas="1" data-pour="qEmbauche" aria-label="1 mineur de plus">+1</button>
@@ -607,6 +626,10 @@ const REGLAGES = {
   <div id="bilan" aria-label="Bilan de ce soir"><div class="ligneBilan" id="ligneArgent"></div><div class="ligneBilan" id="ligneMoral"></div><div id="conseil"></div></div>
   <button id="suivant">Jour suivant</button>
 </div></footer>
+
+<!-- Le tutoriel : un cadre autour de l'endroit à regarder, et la bulle du maire -->
+<div id="tutoCadre" hidden></div>
+<section id="tuto" role="dialog" aria-labelledby="tutoTitre" aria-live="polite" hidden></section>
 
 <dialog id="fenetre"></dialog>
 
@@ -1549,7 +1572,7 @@ function ouvrirFenetre(html, action) {
 function afficherFin() {
   ouvrirFenetre(`<h2>Partie terminée au niveau ${societe.niveau}</h2><p>${societe.fin.raison}</p>
     <p>Vous avez tenu ${pluriel(societe.jour, "jour")} avec ${pluriel(mesMines().length, "mine")} à la fin. Score final :</p><div id="score">${calculerScore().toLocaleString("fr-FR")}</div>
-    ${jeu.bilanMoral ? `<p>Dernier soir à ${jeu.nom} : ${jeu.bilanMoral}.</p>` : ""}<button>Rejouer</button>`, recommencer);
+    ${jeu.bilanMoral ? `<p>Dernier soir à ${jeu.nom} : ${jeu.bilanMoral}.</p>` : ""}<button>Rejouer</button>`, () => { recommencer(); lancerTuto(); });
 }
 // Les nouvelles du matin, l'une après l'autre
 function afficherMessages() {
@@ -1569,14 +1592,12 @@ function recommencer() {
   preparerChamps();
   afficher();
 }
-let aideVue = false;
 function entrer(numero) {
   jeu = societe.mines[numero]; mineChoisie = numero; vue = "camp";
   mineurs = []; PLACES = []; reinitialiserMaire();
   preparerChamps();
   afficher();
   window.scrollTo(0, 0);
-  if (!aideVue) { aideVue = true; afficherAide(); }
 }
 
 /* ---------- Les boutons ---------- */
@@ -2242,6 +2263,7 @@ function animer(maintenant) {
     (vue === "region" ? peindreRegion : peindreCarte)(Math.min(0.1, (maintenant - dernierDessin) / 1000));
     dernierDessin = maintenant;
   }
+  suivreTuto();
   requestAnimationFrame(animer);
 }
 
@@ -2302,25 +2324,108 @@ function majCarte(s) {
   });
 }
 
+/* =====================================================================
+   LE TUTORIEL
+   Chaque étape a un titre et un texte. Pour en ajouter une, copiez un bloc { ... }, :
+   - montrer  = l'endroit éclairé sur l'écran (sans lui, la bulle est au milieu)
+   - page     = la page du menu que le joueur doit ouvrir avant
+   - consigne = ce que le joueur doit faire lui-même
+   - fait     = comment le jeu sait que c'est fait, et passe à l'étape suivante
+   ===================================================================== */
+const TUTORIEL = [
+  { titre: "Bienvenue !", suite: "Suivre le tutoriel",
+    texte: () => `Je suis le maire Valentin. Je vous montre comment gérer votre première mine ? C'est court, et vous jouez pour de vrai.` },
+  { titre: "Votre première mine", montrer: `.site[data-numero="0"]`, consigne: "Cliquez sur la mine.", fait: () => vue === "camp",
+    texte: () => `Voici le Western Australia. ${R.mines[0].nom} est à vous. Les mines grises sont à vendre, ce sera pour plus tard.` },
+  { titre: "À surveiller", montrer: "#stats",
+    texte: () => `Tout est ici : l'argent, le moral, les repas, l'eau. <b>Plus d'argent</b> : la partie est finie. <b>Moral à 0</b> : vous perdez la mine.` },
+  { titre: "Embauche", page: "embauche", montrer: "#zoneEmbauche", consigne: "Embauchez des mineurs.", fait: () => jeu.recrues > 0,
+    texte: () => `Plus il y a de mineurs, plus la mine rapporte : <b>${signe(rapporteMineur())} $ par jour</b> pour chacun. Ils arrivent demain matin.` },
+  { titre: "Stockage", page: "stockage", montrer: "#zoneCommande", consigne: "Commandez un camion.", fait: () => jeu.camions.length > 0,
+    texte: () => `Tout le monde mange et boit chaque jour. Un camion met <b>${pluriel(delaiLivraison(), "jour")}</b> à venir : commandez toujours en avance.` },
+  { titre: "Village", page: "village", montrer: "#zoneMenage", consigne: "Nettoyez les chambres.", fait: () => jeu.menageFait > 0,
+    texte: () => `Chaque nuit, des chambres se salissent. S'il y en a plus de ${R.salesToleres}, le moral baisse.` },
+  { titre: "Mine", page: "mine", montrer: "#machineSuivante", consigne: "Achetez cet équipement.", fait: () => jeu.chantier,
+    texte: () => `Avec de meilleurs équipements, chaque mineur rapporte plus. Un chantier dure quelques jours, et on en fait un seul à la fois.` },
+  { titre: "Moral", montrer: "[data-page=moral]",
+    texte: () => `Si le moral baisse trop, venez ici : un barbecue ou un concert, et ça repart ! Une <b>pastille rouge</b> sur un bouton veut dire qu'il y a quelque chose à y faire.` },
+  { titre: "Le bilan de ce soir", montrer: "#bilan",
+    texte: () => `Avant de finir la journée, regardez ce que vous allez gagner ou perdre. Perdus ? Cliquez sur un bouton <b>« À faire »</b> : il vous emmène au bon endroit.` },
+  { titre: "La journée est finie", montrer: "#suivant", consigne: "Cliquez sur « Jour suivant ».", fait: () => societe.jour > 1,
+    texte: () => `Tout est prêt pour cette nuit.` },
+  { titre: "À vous de jouer !", suite: "Jouer",
+    texte: () => `Vous savez l'essentiel. Creusez jusqu'au souterrain pour pouvoir acheter une autre mine. Tous les ${R.joursParNiveau} jours, le jeu devient un peu plus dur. Bonne chance !` }
+];
+let tuto = null;   // null = pas de tutoriel ; sinon, le numéro de l'étape et ce qui est déjà affiché
+function lancerTuto() { if (R.tutoriel) { tuto = { etape: 0, affiche: "" }; suivreTuto(); } }
+function finirTuto() { tuto = null; $("tuto").hidden = $("tutoCadre").hidden = true; }
+// L'endroit à montrer : le bouton du menu tant que la bonne page n'est pas ouverte, puis la zone de l'étape
+function cibleTuto() {
+  const e = TUTORIEL[tuto.etape], ouvrir = e.page && $("page-" + e.page).hidden;
+  return { ouvrir, zone: e.montrer ? document.querySelector(ouvrir ? `[data-page=${e.page}]` : e.montrer) : null };
+}
+// Appelée à chaque image : passe à l'étape suivante quand c'est fait, et garde la bulle à côté du bon endroit
+function suivreTuto() {
+  if (!tuto) return;
+  const attendre = $("fenetre").open;   // une nouvelle importante passe d'abord
+  $("tuto").hidden = $("tutoCadre").hidden = attendre;
+  if (attendre) return;
+  if (TUTORIEL[tuto.etape].fait && TUTORIEL[tuto.etape].fait()) tuto.etape++;
+  const n = tuto.etape, e = TUTORIEL[n], { ouvrir, zone } = cibleTuto(), dernier = n === TUTORIEL.length - 1;
+  // Si le joueur ne peut pas faire l'action (pas assez d'argent...), on lui laisse le bouton « Suivant »
+  const agir = !!(e.fait && zone && (zone.matches("button:enabled") || zone.querySelector(".ok:enabled")));
+  const affiche = [n, !!ouvrir, agir].join(), nouveau = affiche !== tuto.affiche;
+  if (nouveau) {
+    tuto.affiche = affiche;
+    $("tuto").innerHTML = `<div class="entete"><img src="${TENUE_MAIRE[0].toDataURL()}" alt=""><div>
+        ${n && !dernier ? `<div class="detail">Étape ${n} sur ${TUTORIEL.length - 2}</div>` : ""}<h2 id="tutoTitre">${e.titre}</h2></div></div>
+      <p>${e.texte()}</p>${agir ? `<p class="consigne">${ouvrir ? `Ouvrez la page « ${PAGES[e.page]} ».` : e.consigne}</p>` : ""}
+      <div class="boutons">${agir ? "" : `<button id="tutoSuite">${e.suite || "Suivant"}</button>`}${dernier ? "" : `<button id="tutoPasser">Passer le tutoriel</button>`}</div>`;
+    if (!dernier) $("tutoPasser").onclick = finirTuto;
+    if (!agir) $("tutoSuite").onclick = () => { if (dernier) return finirTuto(); tuto.etape++; suivreTuto(); };
+    $("tutoCadre").classList.toggle("agir", agir);
+  }
+  placerTuto(zone, nouveau);
+}
+function placerTuto(zone, nouveau) {
+  const bulle = $("tuto"), cadre = $("tutoCadre"), l = bulle.offsetWidth, h = bulle.offsetHeight, marge = 20, L = document.documentElement.clientWidth;
+  const poser = (x, y) => { bulle.style.left = Math.round(x) + "px"; bulle.style.top = Math.round(y) + "px"; };
+  if (!zone) {
+    cadre.style.cssText = "left:50%;top:50%;width:0;height:0;outline:0";
+    return poser((L - l) / 2, Math.max(10, (innerHeight - h) / 2));
+  }
+  const enBas = zone.closest("footer"), bas = enBas ? innerHeight : document.querySelector("footer").getBoundingClientRect().top;
+  const mesurer = () => {
+    const r = zone.getBoundingClientRect(), nom = zone.matches(".site") ? zone.querySelector("span").getBoundingClientRect() : r;
+    return { g: Math.min(r.left, nom.left) - 6, d: Math.max(r.right, nom.right) + 6, h: r.top - 6, b: Math.max(r.bottom, nom.bottom) + 6 };
+  };
+  let r = mesurer();
+  // Une nouvelle étape : on descend ou on remonte si l'endroit est caché, ou s'il ne reste pas de place pour la bulle
+  const haut = zone.closest("[role=tabpanel]") ? $("menu").offsetHeight : 0, serre = L < 1000 && r.b + h + marge > bas;
+  if (nouveau && !enBas && (r.h < haut || r.b > bas || serre)) {
+    const tient = haut + 8 + r.b - r.h + marge + h + 8 <= bas;   // sinon, la bulle va tout en haut et les boutons restent visibles en bas
+    window.scrollBy(0, tient || !serre ? r.h - haut - 8 : r.b - bas + 8); r = mesurer();
+  }
+  cadre.style.cssText = `left:${r.g}px;top:${r.h}px;width:${r.d - r.g}px;height:${r.b - r.h}px`;
+  // À gauche, à droite, en dessous ou au-dessus : la première place où la bulle tient sans rien cacher
+  const entre = (v, max) => Math.max(10, Math.min(max, v)), x = entre((r.g + r.d - l) / 2, L - l - 10), y = entre((r.h + r.b - h) / 2, bas - h - 14);
+  const place = [[r.g - l - marge, y], [r.d + marge, y], [x, r.b + marge], [x, r.h - h - marge]].find(([px, py]) => px >= 8 && py >= 8 && px + l <= L - 8 && py + h <= (enBas ? r.h : bas) - 8);
+  poser(...(place || [x, 10]));
+}
+// Pendant le tutoriel, seuls la bulle et l'endroit éclairé réagissent aux clics : impossible de se perdre
+document.addEventListener("click", clic => {
+  if (!tuto || $("fenetre").open || $("tuto").contains(clic.target)) return;
+  const { zone } = cibleTuto();
+  if (TUTORIEL[tuto.etape].fait && zone && zone.contains(clic.target)) return;
+  clic.stopPropagation(); clic.preventDefault();
+  $("tuto").classList.remove("non"); void $("tuto").offsetWidth; $("tuto").classList.add("non");
+}, true);
+
 /* ---------- C'est parti ! ---------- */
 recommencer();
 peindreTitre();
-$("bDebuter").onclick = () => { $("accueil").hidden = true; };
+$("bDebuter").onclick = () => { $("accueil").hidden = true; lancerTuto(); };
 requestAnimationFrame(animer);
-function afficherAide() {
-  ouvrirFenetre(`<h2>Bienvenue à ${jeu.nom}</h2>
-  <p>Tout se fait avec les <b>5 boutons du menu</b>. Les bâtiments de la carte ouvrent les mêmes pages.</p>
-  <ul>
-    <li><b>Mine :</b> acheter des équipements et creuser plus profond.</li>
-    <li><b>Stockage :</b> commander les repas et l'eau. Un camion met ${delaiLivraison()} jours à venir.</li>
-    <li><b>Village :</b> faire le ménage et construire des maisons.</li>
-    <li><b>Moral :</b> organiser des activités.</li>
-    <li><b>Embauche :</b> commencez par là, avec ${jeu.mineurs} mineurs la mine perd de l'argent !</li>
-  </ul>
-  <p>Perdus ? En bas de l'écran, <b>« À faire »</b> montre ce qui est urgent : cliquez dessus.</p>
-  <p>Si le moral d'une mine tombe à 0, vous la perdez. Sans argent, ou sans aucune mine, la partie est finie.</p>
-  <button>Commencer</button>`, () => {});
-}
 </script>
 </body>
 </html>
