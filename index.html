@@ -38,7 +38,7 @@ const REGLAGES = {
   mines: [
     { nom: "Poussière Rouge", minerai: "Or",           prix: 10000,   gain: 180, frais: 2200,  mineurs: 20, chambres: 30, couleur: "#ffc94d", lon: 121.5, lat: -30.7,
       defi: { texte: "La mine d'école : aucun piège." } },
-    { nom: "Mulga Creek",     minerai: "Nickel",       prix: 25000,   gain: 200, frais: 4000,  mineurs: 20, chambres: 30, couleur: "#b9c4a0", lon: 120.7, lat: -27.7,
+    { nom: "Mulga Creek",     minerai: "Nickel",       prix: 25000,   gain: 150, frais: 4000,  mineurs: 20, chambres: 30, couleur: "#b9c4a0", lon: 120.7, lat: -27.7,
       facon: "bourse", but: 3,
       defi: { texte: "Loin de tout : les camions mettent 1 jour de plus.", livraison: 1 } },
     { nom: "Sable Noir",      minerai: "Titane",       prix: 80000,   gain: 215, frais: 4800,  mineurs: 22, chambres: 32, couleur: "#4c4a57", lon: 115.9, lat: -29.7,
@@ -83,9 +83,9 @@ const REGLAGES = {
   // 1 = une journée normale, 1.5 = une journée et demie, 0.5 = une demi-journée.
   facons: {
     bourse: {                  // Mulga Creek : stocker le minerai, puis le vendre au bon moment
-      prixMin: 0.5, prixMax: 1.6,        // le prix va de 50 % à 160 % du prix normal
+      prixMin: 0.4, prixMax: 1.5,        // le prix va de 40 % à 150 % du prix normal
       variation: 0.45,                   // plus c'est grand, plus le prix bouge d'un jour à l'autre
-      place: 7,                          // jours de minerai qu'on peut garder...
+      place: 4,                          // jours de minerai qu'on peut garder (plus = de plus grosses ventes)...
       surplus: 0.8,                      // ...et ce qui dépasse est vendu à 80 % du prix du jour
       bonPrix: 1.15                      // vendre à 115 % ou plus compte pour l'objectif
     },
@@ -1088,8 +1088,10 @@ function calculerPilote() {
   const menage = Math.max(0, sales - R.salesToleres) * R.prixMenage + jeu.cassees * R.prixReparation;
   return { gains, courses, menage, sales: Math.min(sales, R.salesToleres), net: gains - courses - menage - depenses() };
 }
-// Ce que la mine rapporte par jour quand c'est vous qui gérez (repas, eau et ménage compris)
-const netALaMain = () => Math.round(jeu.mineurs * (gainParMineur() - R.prixRepas - prixEau() * soifNormale() - salissure() * R.prixMenage) - depenses());
+// Ce que coûte une journée de travail : dépenses du soir, repas, eau et ménage
+const coutDuJour = () => depenses() + jeu.mineurs * (R.prixRepas + prixEau() * soifNormale() + salissure() * R.prixMenage);
+// Ce que la mine rapporte par jour quand c'est vous qui gérez
+const netALaMain = () => Math.round(jeu.mineurs * gainParMineur() - coutDuJour());
 const piloteBloque = () => enShutdown() ? "Pas pendant un shutdown"
   : jeu.moral < R.pilote.moralMinimum ? "Il faut " + R.pilote.moralMinimum + " de moral"
   : !jeu.chef && !peutPayer(R.pilote.prix) ? "Il faut " + dollars(R.pilote.prix) : "";
@@ -1297,29 +1299,35 @@ const FACONS = {
     nom: "La bourse",
     regle: () => `Le minerai n'est pas vendu tout seul. Son prix change chaque jour : gardez-le (${F.bourse.place} jours au maximum), et vendez quand le prix est haut.`,
     but: n => `vendre ${n} fois à ${pourcent(F.bourse.bonPrix)} ou plus, avec au moins 2 jours de minerai`,
-    debut: () => ({ cours: [0.85, 1.05, 0.95], stock: 0 }),   // stock = la valeur du minerai au prix normal
+    debut: () => ({ cours: [0.85, 1.05, 0.95], stock: 0, cout: 0 }),   // stock = la valeur du minerai au prix normal ; cout = ce qu'on a payé pour le produire
     prix: () => jeu.special.cours[jeu.special.cours.length - 1],
     trop: base => borner(jeu.special.stock + base - base * F.bourse.place, 0, base),
     soir(base) { return { gains: this.trop(base) * this.prix() * F.bourse.surplus }; },   // plus de place : le surplus est vendu moins cher
-    nuit(base) { jeu.special.stock += base - this.trop(base); },
+    nuit(base) {
+      const garde = base - this.trop(base);
+      jeu.special.stock += garde;
+      jeu.special.cout += coutDuJour() * (base ? garde / base : 1);
+    },
     matin() {
       const c = this.prix();
       jeu.special.cours = [...jeu.special.cours, borner(c + (1 - c) * 0.25 + nombreAuHasard(-1, 1) * F.bourse.variation, F.bourse.prixMin, F.bourse.prixMax)].slice(-10);
     },
     agir() {
       const s = jeu.special, bien = this.prix() >= F.bourse.bonPrix && s.stock >= 1.9 * journee();
-      jeu.argent += Math.round(s.stock * this.prix()); s.stock = 0;
+      jeu.argent += Math.round(s.stock * this.prix()); this.vider();
       if (bien) reussir();
     },
     attente() { return jeu.special.stock * this.prix(); },
-    vider() { jeu.special.stock = 0; },
+    vider() { jeu.special.stock = jeu.special.cout = 0; },
     rappel() { return argentDemain() <= 0 && jeu.special.stock ? "Vendre du minerai : plus d'argent !" : this.prix() >= F.bourse.bonPrix && jeu.special.stock >= 1.9 * journee() ? "Vendre : le prix est haut !" : this.trop(journee()) > 0 ? "Dépôt de minerai plein : vendre ?" : ""; },
     html(base) {
       const s = jeu.special, prix = this.prix(), couleur = p => p >= F.bourse.bonPrix ? "var(--bon)" : p < 0.9 ? "var(--mauvais)" : "#c77700";
+      const reste = Math.round(s.stock * prix - s.cout);   // ce qu'on gagne vraiment en vendant maintenant
       return `<div class="cours">${s.cours.map((p, i) => `<div><b>${i === s.cours.length - 1 ? pourcent(p) : ""}</b><i style="height:${Math.round(p * 38)}px;background:${couleur(p)}"></i></div>`).join("")}</div>
         <p>Prix aujourd'hui : <b style="color:${couleur(prix)}">${pourcent(prix)}</b> du prix normal.</p>
-        ${barre(s.stock / (base * F.bourse.place || 1), "var(--j1)")}<p class="detail">Minerai gardé : ${(s.stock / (base || 1)).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} jours sur ${F.bourse.place}.</p>
-        <div class="choix">${boutonFacon("vendre", s.stock ? `Tout vendre (${dollars(s.stock * prix)})` : "Rien à vendre aujourd'hui", !!s.stock, !s.stock)}</div>`;
+        ${barre(s.stock / (base * F.bourse.place || 1), "var(--j1)")}<p class="detail">Minerai gardé : ${Math.min(F.bourse.place, s.stock / (base || 1)).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} jours sur ${F.bourse.place}.</p>
+        <div class="choix">${boutonFacon("vendre", s.stock ? `Tout vendre (${dollars(s.stock * prix)})` : "Rien à vendre aujourd'hui", !!s.stock, !s.stock)}</div>
+        ${s.stock ? `<p class="detail">Produire ce minerai a coûté environ ${dollars(s.cout)}. En vendant maintenant, <b style="color:var(--${reste >= 0 ? "bon" : "mauvais"})">vous ${reste >= 0 ? "gagnez" : "perdez"} ${dollars(Math.abs(reste))}</b>.</p>` : ""}`;
     }
   },
 
