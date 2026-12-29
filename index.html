@@ -291,7 +291,7 @@ const REGLAGES = {
 
   // --- La carte ---
   vitesseMineurs: 14,          // vitesse de promenade (0 = immobiles, 40 = pressés)
-  joursMaire: [2, 7],          // jours de chaque niveau où le maire Valentin sort du foyer
+  joursMaire: [2, 7],          // jours de chaque niveau où le maire Berno sort du foyer
 
   // --- Le score ---
   pointsParDollar: 1,          // score = argent x 1 + moral x 1
@@ -2530,7 +2530,7 @@ function peindreMineur(m, malade, tenueSpeciale) {
   if (malade || m.temps % 11 < 1.6) g.drawImage(BULLES[malade || jeu.moral < 35 ? "fache" : jeu.moral < 60 ? "bof" : "content"], x + 1, y - 7);
 }
 
-/* ---------- Le maire Valentin ---------- */
+/* ---------- Le maire Berno ---------- */
 const CORPS_MAIRE = [
   "..NNNN..", "..NGGN..", ".NNNNNN.", "..SSSS..", "..SNSN..", "..SSSS..",
   ".CBBCCC.", ".CCWWCC.", ".CCCRRC.", ".SCCCCC.", "..NNNN.."
@@ -2582,8 +2582,8 @@ function bougerMaire(dt) {
   bulle.style.left = (maire.x / 3.84) + "%";
   bulle.style.top = ((maire.y - 16) / 2.56) + "%";
   bulle.innerHTML = maire.phase === "parle"
-    ? "<b>Maire Valentin</b>« Vive GitHub ! »"
-    : "<b>Maire Valentin</b>";
+    ? "<b>Maire Berno</b>« Vive GitHub ! »"
+    : "<b>Maire Berno</b>";
 }
 function peindreMaire() {
   if (!maire || maire.phase === "attente") return;
@@ -3081,7 +3081,7 @@ function majCarte(s) {
    ===================================================================== */
 const DEBUT = [
   { titre: "Bienvenue !", suite: "Suivre le tutoriel",
-    texte: () => `Je suis le maire Valentin. Je vous aide pendant vos premiers jours, <b>une petite leçon à la fois</b>. Pas de panique : la première semaine est calme, et je vous donne <b>${dollars(R.aideDuMaire)} chaque soir</b>.` },
+    texte: () => `Je suis le maire Berno. Je vous aide pendant vos premiers jours, <b>une petite leçon à la fois</b>. Pas de panique : la première semaine est calme, et je vous donne <b>${dollars(R.aideDuMaire)} chaque soir</b>.` },
   { titre: "Votre première mine", montrer: `.site[data-numero="0"]`, consigne: "Cliquez sur la mine.", fait: () => vue === "camp",
     texte: () => `Voici le Western Australia. ${R.mines[0].nom} est à vous. Les mines grises sont à vendre, ce sera pour plus tard.` },
   { titre: "À surveiller", montrer: "#stats",
